@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>反毒大決戰｜教師控制台</title>
+<style>
+:root{--bg:#120c24;--pn:#1e1640;--ln:#4a3a7a;--gold:#ffd23f;--ok:#5be37a;--bad:#ff4d6d;--tx:#f1ecff;--mu:#b8a8e0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+header{padding:14px 20px;background:linear-gradient(90deg,#3a1460,#1e1640);border-bottom:2px solid var(--gold);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:22px}header .sub{color:var(--mu)}
+main{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:16px;padding:16px}@media(max-width:900px){main{grid-template-columns:1fr}}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:14px;margin-bottom:16px}.pn h2{margin:0 0 10px;font-size:17px;color:var(--gold)}
+label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}select,input{font:inherit;padding:5px 8px;border-radius:6px;border:1px solid var(--ln);background:#120c24;color:var(--tx)}
+input[type=range]{flex:1}button{font:inherit;font-weight:700;padding:7px 14px;border-radius:8px;border:2px solid var(--ln);background:#2c2060;color:var(--tx);cursor:pointer}
+button:hover{border-color:var(--gold)}button.go{background:#2f6a3a;border-color:var(--ok)}button.stop{background:#6a1f2c;border-color:var(--bad)}button:disabled{opacity:.4;cursor:default}
+#code{font-size:46px;font-weight:900;letter-spacing:.18em;color:var(--gold);text-align:center;margin:6px 0}
+#stat{color:var(--mu)}.hint{color:var(--mu);font-size:13px}
+#rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.room{background:var(--pn);border:2px solid var(--ln);border-radius:12px;padding:12px}.room.fight{border-color:var(--bad);box-shadow:0 0 16px #ff4d6d55}.room.win{border-color:var(--ok)}
+.room h3{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}.badge{font-size:13px;padding:2px 8px;border-radius:10px;background:#120c24;border:1px solid var(--ln)}
+.room ul{margin:6px 0;padding-left:1.1em;min-height:1.6em}.room li{display:flex;align-items:center;gap:6px}.room li .x{margin-left:auto;padding:0 8px;font-size:12px}
+.bar{height:10px;background:#2a1020;border-radius:5px;overflow:hidden;flex:1}.bar i{display:block;height:100%;background:var(--bad)}.hpb{width:60px;height:6px;background:#2a1020;border-radius:3px;overflow:hidden}.hpb i{display:block;height:100%;background:var(--ok)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:4px 6px;border-bottom:1px solid var(--ln);text-align:left}
+#log{max-height:220px;overflow:auto;font-size:13px;color:var(--mu)}
+</style>
+</head>
+<body>
+<header><h1>⚔ 反毒大決戰｜教師控制台</h1><span class="sub">龍山國小 校園安全小勇士 ｜ 多人連線伺服器（PeerJS）</span></header>
+<main>
+<section>
+  <div class="pn"><h2>① 開啟伺服器</h2>
+    <label>班級代碼 <input id="codeIn" maxlength="6" inputmode="numeric" style="width:8em;letter-spacing:.12em"></label>
+    <div class="row"><button class="go" id="openBtn">▶ 開啟伺服器</button><button class="stop" id="closeBtn" disabled>■ 關閉伺服器</button></div>
+    <div id="code">------</div><div id="stat">尚未開啟</div>
+    <p class="hint">開啟後，把大大的「班級代碼」投影給學生。學生在遊戲裡走到操場的紫色魔法陣、連續答對 10 題反毒挑戰題後，輸入這個代碼就能連線。<b>這個網頁要一直開著</b>，所有場次的魔王都由這台電腦負責。</p>
+  </div>
+  <div class="pn"><h2>② 建立場次</h2>
+    <label>要開幾場 <select id="nRooms"></select></label>
+    <label>魔王等級 <input type="range" id="lvIn" min="1" max="10" value="5"><b id="lvShow">5</b></label>
+    <label>魔王種類 <select id="bossIn"><option value="rand">❓ 隨機</option><option value="vape">💨 電子菸煙霧巨魔</option><option value="coffee">☕ 毒咖啡包大魔王</option><option value="candy">🍬 跳跳糖果凍女王</option></select></label>
+    <label>每場最多人數 <select id="maxIn"></select></label>
+    <label>時間限制 <select id="timeIn"><option value="180">3 分鐘</option><option value="240">4 分鐘</option><option value="300" selected>5 分鐘</option><option value="420">7 分鐘</option><option value="600">10 分鐘</option></select></label>
+    <p class="hint" id="preview"></p>
+    <div class="row"><button class="go" id="mkBtn">＋ 建立場次</button><button id="allStart">⚔ 全部開始</button><button class="stop" id="clearBtn">清除所有場次</button></div>
+  </div>
+  <div class="pn"><h2>在線學生 <span id="nOnline" class="badge">0</span></h2><table><thead><tr><th>名字</th><th>Lv</th><th>社團</th><th>場次</th></tr></thead><tbody id="online"></tbody></table></div>
+  <div class="pn"><h2>紀錄</h2><div id="log"></div></div>
+</section>
+<section><div class="pn"><h2>③ 場次</h2><p class="hint">學生加入後，按「開始戰鬥」就會把該場的學生一起傳送到戰場。等級與人數在開始前都可以調整。</p></div><div id="rooms"></div></section>
+</main>
+<script>
+const PRE = 'lshs-antidrug-class-', ARENA_C = [300, 300], RAID_R = 17;
+// 三種毒品大魔王：各自的移動方式與招式（招式的畫面與判定在學生的遊戲裡）
+const BOSS = {
+  vape:   { name: '電子菸煙霧巨魔', icon: '💨', move: 'float', spd: 0.9,
+    mv: [['vring', 'flavor', 'cloud', 'blink', 'chain', 'inhale'], ['vring', 'flavor', 'cloud', 'blink', 'chain', 'inhale', 'storm', 'summon']] },
+  coffee: { name: '毒咖啡包大魔王', icon: '☕', move: 'zig', spd: 1.25,
+    mv: [['packets', 'jitter', 'pour', 'cups', 'grind'], ['packets', 'jitter', 'jitter', 'pour', 'cups', 'grind', 'summon']] },
+  candy:  { name: '跳跳糖果凍女王', icon: '🍬', move: 'hopper', spd: 0.7,
+    mv: [['hop', 'hop', 'popmine', 'jelly', 'lollispin', 'lure'], ['hop', 'hop', 'popmine', 'jelly', 'lollispin', 'lure', 'disguise', 'summon']] },
+};
+const HOLD = { inhale: 2.1, pour: 2.5, storm: 2.4, lollispin: 2.6, vring: 1.2, flavor: 0.9, chain: 1.2, grind: 1.0, cups: 0.5, popmine: 0.6, disguise: 2.4, jelly: 0.8 };   // 出招時魔王站著不動的秒數
+const bossName = b => BOSS[b] ? BOSS[b].icon + ' ' + BOSS[b].name : '❓ 隨機（開戰時決定）';
+const CLS = { bball: '🏀籃球', soccer: '⚽足球', dance: '💃熱舞', music: '🎤合唱', art: '🎨美術', block: '🧱積木' };
+const ST = { wait: '🟢 等待中', fight: '⚔ 戰鬥中', win: '🏆 勝利', lose: '💀 失敗' };
+const S = { peer: null, code: '', conns: {}, students: {}, rooms: [], seq: 1 };
+const $ = s => document.querySelector(s), esc = t => String(t ?? '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+for (let i = 1; i <= 8; i++) $('#nRooms').add(new Option(i + ' 場', i)); $('#nRooms').value = 2;
+for (let i = 2; i <= 10; i++) $('#maxIn').add(new Option(i + ' 人', i)); $('#maxIn').value = 6;
+$('#codeIn').value = localStorage.getItem('adh-teacher-code') || String(100000 + Math.floor(Math.random() * 900000));
+// 魔王數值：依「魔王等級」與「實際人數」計算
+function bossStats(L, n) { return { hp: Math.round((2500 + 1200 * L) * (1 + 0.8 * (Math.max(1, n) - 1))), dmg: Math.round(18 + 3.5 * L), cd: Math.max(1.4, 2.8 - 0.12 * L), spd: 1.1 + 0.05 * L }; }
+function preview() { const L = +$('#lvIn').value; $('#lvShow').textContent = L; const s = bossStats(L, 1);
+  $('#preview').innerHTML = `魔王 Lv${L}：每次攻擊 <b>${s.dmg}</b> 傷害；血量 1 人 ${bossStats(L, 1).hp.toLocaleString()}、3 人 ${bossStats(L, 3).hp.toLocaleString()}、6 人 ${bossStats(L, 6).hp.toLocaleString()}。<br>建議：學生大多 Lv10～12 用 3～5 級；Lv15 以上可挑戰 7 級以上。`; }
+$('#lvIn').oninput = preview; preview();
+function log(t) { const d = document.createElement('div'); d.textContent = new Date().toLocaleTimeString() + '　' + t; $('#log').prepend(d); }
+function send(id, m) { const c = S.conns[id]; if (c && c.open) try { c.send(JSON.stringify(m)); } catch (e) {} }
+function toRoom(r, m, except) { for (const id of r.members) if (id !== except) send(id, m); }
+const roomInfo = r => ({ id: r.id, name: r.name, lv: r.lv, max: r.max, n: r.members.length, status: r.status, b: r.status === 'wait' ? r.boss : r.btype || r.boss });
+function pushRooms() { const list = S.rooms.map(roomInfo); for (const [id, st] of Object.entries(S.students)) if (!st.room) send(id, { t: 'rooms', rooms: list }); }
+function lobbyOf(r) { const players = {}; for (const id of r.members) { const s = S.students[id]; if (s) players[id] = { name: s.name, g: s.g, cls: s.cls, lv: s.lv }; } return players; }
+// ---------- 伺服器 ----------
+async function loadPeer() { if (window.Peer) return; await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); }
+$('#openBtn').onclick = async () => {
+  const code = $('#codeIn').value.replace(/\D/g, ''); if (code.length !== 6) return alert('班級代碼要是 6 位數字');
+  try { await loadPeer(); } catch (e) { $('#stat').textContent = '⚠ 無法載入連線元件（PeerJS），請確認網路'; return; }
+  localStorage.setItem('adh-teacher-code', code); $('#stat').textContent = '開啟中……';
+  const peer = new Peer(PRE + code, { debug: 1 }); S.peer = peer; S.code = code;
+  peer.on('open', () => { $('#code').textContent = code; $('#stat').textContent = '✅ 伺服器已開啟，等待學生連線'; $('#openBtn').disabled = true; $('#closeBtn').disabled = false; $('#codeIn').disabled = true; log('伺服器開啟，班級代碼 ' + code); });
+  peer.on('connection', conn => {
+    conn.on('open', () => { S.conns[conn.peer] = conn; });
+    conn.on('data', d => { try { recv(conn.peer, typeof d === 'string' ? JSON.parse(d) : d); } catch (e) {} });
+    conn.on('close', () => drop(conn.peer));
+  });
+  peer.on('disconnected', () => { $('#stat').textContent = '⚠ 與 PeerJS 伺服器斷線，重新連線中……'; try { peer.reconnect(); } catch (e) {} });
+  peer.on('error', e => { $('#stat').textContent = e.type === 'unavailable-id' ? '⚠ 這個班級代碼正在使用中，請換一個' : '⚠ 連線錯誤：' + (e.type || e.message) + '（學校網路可能擋住連線）';
+    if (e.type === 'unavailable-id') { peer.destroy(); S.peer = null; } });
+};
+$('#closeBtn').onclick = () => { if (!confirm('關閉伺服器會中斷所有學生的連線，確定嗎？')) return;
+  for (const r of S.rooms) if (r.status === 'fight') endRoom(r, false, '老師關閉了伺服器');
+  S.peer && S.peer.destroy(); S.peer = null; S.conns = {}; S.students = {}; for (const r of S.rooms) r.members = [];
+  $('#code').textContent = '------'; $('#stat').textContent = '已關閉'; $('#openBtn').disabled = false; $('#closeBtn').disabled = true; $('#codeIn').disabled = false; log('伺服器關閉'); render(); };
+function drop(id) { const st = S.students[id]; delete S.conns[id]; if (!st) return; delete S.students[id];
+  const r = S.rooms.find(r => r.members.includes(id)); if (r) { r.members = r.members.filter(x => x !== id); toRoom(r, r.status === 'fight' ? { t: 'left', id } : { t: 'lobby', players: lobbyOf(r) }); }
+  log(`${st.name} 離線`); pushRooms(); render(); }
+// ---------- 收到學生訊息 ----------
+function recv(id, m) {
+  if (m.t === 'hello') { S.students[id] = { id, name: String(m.name || '學生').slice(0, 6), g: m.g === 'g' ? 'g' : 'b', cls: CLS[m.cls] ? m.cls : 'soccer', lv: +m.lv | 0, room: null };
+    log(`${S.students[id].name}（Lv${S.students[id].lv}）連線`); send(id, { t: 'rooms', rooms: S.rooms.map(roomInfo) }); render(); return; }
+  const st = S.students[id]; if (!st) return;
+  if (m.t === 'join') { const r = S.rooms.find(r => r.id === m.room);
+    if (!r) return send(id, { t: 'deny', why: '找不到這個場次' });
+    if (r.status !== 'wait') return send(id, { t: 'deny', why: '這個場次已經開始或結束了' });
+    if (r.members.length >= r.max) return send(id, { t: 'deny', why: '這個場次人數已滿' });
+    leaveRoom(id); r.members.push(id); st.room = r.id; send(id, { t: 'joined', room: roomInfo(r) }); toRoom(r, { t: 'lobby', players: lobbyOf(r) }); pushRooms(); render(); return; }
+  if (m.t === 'leave') { leaveRoom(id); pushRooms(); render(); return; }
+  if (m.t === 'p') { Object.assign(st, { x: m.x, z: m.z, d: m.d, f: m.f, mv: m.mv, al: m.al, hp: m.hp, hm: m.hm }); return; }
+  const r = S.rooms.find(r => r.id === st.room); if (!r || r.status !== 'fight') return;
+  if (m.t === 'qa') { if (r.quiz && !(id in r.quiz.ans)) r.quiz.ans[id] = !!m.ok; render(); return; }
+  if (m.t === 'dmg') { const v = Math.min(5000, Math.max(0, +m.v || 0)); r.b.hp -= v; st.dmg = (st.dmg || 0) + v; return; }
+  if (m.t === 'fx') toRoom(r, { t: 'fx', id, k: m.k === 'm' ? 'm' : 'p' }, id);
+}
+function leaveRoom(id) { const st = S.students[id]; if (!st || !st.room) return; const r = S.rooms.find(r => r.id === st.room); st.room = null;
+  if (r) { r.members = r.members.filter(x => x !== id); toRoom(r, { t: 'lobby', players: lobbyOf(r) }); } }
+// ---------- 場次 ----------
+$('#mkBtn').onclick = () => { const n = +$('#nRooms').value; for (let i = 0; i < n; i++) { const k = S.seq++; S.rooms.push({ id: 'r' + k, name: `第 ${k} 場`, lv: +$('#lvIn').value, max: +$('#maxIn').value, time: +$('#timeIn').value, status: 'wait', members: [], boss: $('#bossIn').value, b: null }); }
+  log(`建立 ${n} 個場次（${bossName($('#bossIn').value)} Lv${$('#lvIn').value}、每場最多 ${$('#maxIn').value} 人）`); pushRooms(); render(); };
+$('#clearBtn').onclick = () => { if (S.rooms.some(r => r.status === 'fight') && !confirm('有場次正在戰鬥，確定要全部清除嗎？')) return;
+  for (const r of S.rooms) { if (r.status === 'fight') endRoom(r, false, '老師結束了這場戰鬥'); for (const id of r.members) { send(id, { t: 'kicked', why: '老師關閉了這個場次' }); if (S.students[id]) S.students[id].room = null; } }
+  S.rooms = []; pushRooms(); render(); };
+$('#allStart').onclick = () => { for (const r of S.rooms) if (r.status === 'wait' && r.members.length) startRoom(r); };
+function startRoom(r) {
+  if (!r.members.length) return alert('這個場次還沒有學生加入');
+  const n = r.members.length, s = bossStats(r.lv, n), type = BOSS[r.boss] ? r.boss : Object.keys(BOSS)[Math.floor(Math.random() * 3)];
+  r.btype = type; r.status = 'fight'; r.quizDone = false; r.rage = false; r.quiz = null; r.t = r.time; r.mvT = 4; r.sendT = 0; r.path = null; r.hold = 0; r.combo = null; r.startedAt = Date.now(); r.clock = 0;
+  r.b = { x: ARENA_C[0], z: ARENA_C[1] - 1.5, hp: s.hp, hpMax: s.hp, dmg: s.dmg, cd: s.cd, spd: s.spd * BOSS[type].spd, tgt: null, tgtT: 0, last: '' };
+  for (const id of r.members) { const st = S.students[id]; st.al = 1; st.x = null; st.dmg = 0; }
+  toRoom(r, { t: 'start', boss: type, hp: s.hp, hpMax: s.hp, dmg: s.dmg, n, order: r.members, lv: r.lv, time: r.time, name: r.name, bx: r.b.x, bz: r.b.z });
+  log(`${r.name} 開始戰鬥：${bossName(type)}（${n} 人，Lv${r.lv}，血量 ${s.hp}）`); pushRooms(); render();
+}
+function endRoom(r, win, why) {
+  if (r.status !== 'fight') return; r.status = win ? 'win' : 'lose'; r.result = win ? `勝利！用時 ${Math.round((Date.now() - r.startedAt) / 1000)} 秒` : why;
+  toRoom(r, { t: 'end', win, why }); const mvp = r.members.map(id => S.students[id]).filter(Boolean).sort((a, b) => (b.dmg || 0) - (a.dmg || 0))[0];
+  log(`${r.name} ${win ? '🏆 勝利' : '💀 失敗：' + why}${mvp ? `（輸出最高：${mvp.name} ${mvp.dmg || 0}）` : ''}`);
+  for (const id of r.members) if (S.students[id]) S.students[id].room = null; r.lastMembers = r.members.map(id => S.students[id] && S.students[id].name).filter(Boolean); r.members = []; pushRooms(); render();
+}
+function resetRoom(r) { r.status = 'wait'; r.b = null; r.btype = null; r.result = ''; pushRooms(); render(); }
+// ---------- 魔王模擬（每秒 20 次）----------
+const clampIn = (x, z, pad = 2) => { const dx = x - ARENA_C[0], dz = z - ARENA_C[1], d = Math.hypot(dx, dz), m = RAID_R - pad; return d > m ? [ARENA_C[0] + dx / d * m, ARENA_C[1] + dz / d * m] : [x, z]; };
+const r2 = v => +(+v).toFixed(2);
+function doMove(r, mv, alive, T, ph) {
+  const b = r.b, msg = { t: 'mv', mv, x: r2(b.x), z: r2(b.z), a: +(Math.random() * 6.283).toFixed(3), s: 1 + Math.floor(Math.random() * 1e9), tg: alive.map(p => [r2(p.x), r2(p.z)]), en: ph, tx: T ? r2(T.x) : r2(b.x), tz: T ? r2(T.z) : r2(b.z) };
+  if (mv === 'blink') { const p = T || alive[0], an = Math.random() * 6.283; const [x, z] = clampIn(p.x + Math.cos(an) * 4.5, p.z + Math.sin(an) * 4.5, 2.5); b.x = x; b.z = z; msg.nx = r2(x); msg.nz = r2(z); r.hold = 0.8; }
+  if (mv === 'jitter' && T) { const pts = [[b.x, b.z]]; let px = b.x, pz = b.z; const n = 3 + (ph ? 1 : 0);
+    for (let i = 0; i < n; i++) { const an = Math.atan2(T.z - pz, T.x - px) + (i % 2 ? 0.7 : -0.7), [x, z] = clampIn(px + Math.cos(an) * 5, pz + Math.sin(an) * 5); pts.push([x, z]); px = x; pz = z; }
+    r.path = { kind: 'dash', pts, t: 0 }; msg.ds = pts.slice(1).map(([x, z]) => [r2(x), r2(z)]); }
+  if (mv === 'hop') { const p = T || alive[0], [x, z] = clampIn(p.x + (Math.random() - .5) * 1.5, p.z + (Math.random() - .5) * 1.5); const TT = ph > 1 ? 0.85 : 1.0;
+    r.path = { kind: 'hop', x0: b.x, z0: b.z, x1: x, z1: z, T: TT, t: 0 }; msg.nx = r2(x); msg.nz = r2(z); msg.T = TT; }
+  r.hold = Math.max(r.hold, HOLD[mv] || 0.4); b.last = mv; toRoom(r, msg);
+}
+let last = performance.now();
+setInterval(() => {
+  const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
+  for (const r of S.rooms) { if (r.status !== 'fight') continue; const b = r.b, BB = BOSS[r.btype];
+    const mem = r.members.map(id => S.students[id]).filter(Boolean), alive = mem.filter(p => p.al !== 0 && p.x != null);
+    if (b.hp <= 0) { endRoom(r, true); continue; }
+    // 全體問答：魔王剩約 30% 時暫停戰鬥；全部答對魔王扣 10%，有人答錯全體扣 10% 體力；之後進入狂暴模式
+    if (!r.quizDone && b.hp <= b.hpMax * 0.3 && mem.length) { r.quizDone = true; r.quiz = { qi: Math.floor(Math.random() * 10000), ans: {}, t: 25 }; r.path = null; r.combo = null;
+      toRoom(r, { t: 'quiz', qi: r.quiz.qi, time: 20 }); log(`${r.name}：${BB.name}剩 30%，開始全體問答！`); }
+    if (r.quiz) { const Q = r.quiz; Q.t -= dt; const ids = r.members.filter(id => S.students[id]);
+      if (Q.t <= 0 || ids.every(id => id in Q.ans)) { const wrong = ids.filter(id => Q.ans[id] !== true), ok = !wrong.length && ids.length > 0;
+        if (ok) b.hp -= b.hpMax * 0.1;
+        toRoom(r, { t: 'qr', ok, wrong: wrong.map(id => S.students[id].name) }); r.quiz = null; r.rage = true; r.mvT = 2.5; r.hold = 1.5;
+        log(`${r.name} 問答結果：${ok ? '全體答對，魔王扣 10% 血量' : '有人答錯（' + wrong.map(id => S.students[id].name).join('、') + '），全體扣 10% 體力'}，魔王進入狂暴模式`); render(); }
+      r.sendT -= dt; if (r.sendT <= 0) { r.sendT = 0.1; toRoom(r, { t: 'b', x: r2(b.x), z: r2(b.z), hp: Math.max(0, Math.round(b.hp)), st: 1 }); }
+      continue; }
+    r.t -= dt; r.clock += dt;
+    if (r.t <= 0) { endRoom(r, false, `時間到了，${BB.name}逃走了……`); continue; }
+    if (!mem.length) { endRoom(r, false, '所有人都離開了'); continue; }
+    if (mem.every(p => p.al === 0)) { endRoom(r, false, '大家都倒下了……'); continue; }
+    if (!b.tgt || !S.students[b.tgt] || (b.tgtT -= dt) <= 0) { const p = alive[Math.floor(Math.random() * alive.length)]; b.tgt = p ? p.id : null; b.tgtT = 4; }
+    const T = S.students[b.tgt], ph = r.rage ? 2 : b.hp > b.hpMax * 0.65 ? 0 : 1, sp = b.spd * [1, 1.15, 1.35][ph];   // 第一階段 → 65% 新招式 → 問答後狂暴
+    // 移動：衝刺／跳躍路線優先，其次是各魔王自己的走法
+    if (r.path) { const P = r.path; P.t += dt;
+      if (P.kind === 'hop') { const k = Math.min(1, P.t / P.T); b.x = P.x0 + (P.x1 - P.x0) * k; b.z = P.z0 + (P.z1 - P.z0) * k; if (k >= 1) { r.path = null; r.hold = Math.max(r.hold, 0.5); } }
+      else { const n = P.pts.length - 1, i = Math.floor((P.t - 0.5) / 0.6); if (P.t > 0.5 + n * 0.6) r.path = null;
+        else if (i >= 0 && i < n) { const k = Math.min(1, ((P.t - 0.5) - i * 0.6) / 0.42); b.x = P.pts[i][0] + (P.pts[i + 1][0] - P.pts[i][0]) * k; b.z = P.pts[i][1] + (P.pts[i + 1][1] - P.pts[i][1]) * k; } } }
+    else if (r.hold > 0) r.hold -= dt;
+    else if (T && T.x != null) { const dx = T.x - b.x, dz = T.z - b.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d;
+      if (BB.move === 'float') {   // 電子菸：飄在離人 5 公尺左右，繞著打轉
+        const rad = d > 6 ? 1 : d < 4 ? -1 : 0, tan = Math.sin(r.clock * 0.5) > 0 ? 1 : -1; b.x += (ux * rad + -uz * tan * 0.7) * sp * dt; b.z += (uz * rad + ux * tan * 0.7) * sp * dt; }
+      else if (BB.move === 'zig') {   // 咖啡包：咖啡因亢奮，之字形逼近
+        const w = Math.sin(r.clock * 5) * 1.1; if (d > 2.8) { b.x += (ux - uz * w) * sp * dt; b.z += (uz + ux * w) * sp * dt; } }
+      else if (d > 3.5) { b.x += ux * sp * dt; b.z += uz * sp * dt; } }   // 果凍女王：慢慢走，靠跳躍追人
+    [b.x, b.z] = clampIn(b.x, b.z);
+    // 出招：第一階段只用前三招；65% 以下使出全部招式；狂暴模式招式最多、最快，還會連續出招
+    r.mvT -= dt * [1, 1.25, 1.6][ph];
+    if (r.mvT <= 0 && alive.length && !r.path) { r.mvT = b.cd + 0.4;
+      const pool = ph === 0 ? BB.mv[0].slice(0, 3) : ph === 1 ? BB.mv[0] : BB.mv[1], list = pool.filter(x => x !== b.last), mv = list[Math.floor(Math.random() * list.length)];
+      doMove(r, mv, alive, T, ph); r.mvT += (HOLD[mv] || 0) * 0.5;
+      if (ph === 2 && Math.random() < 0.6) r.combo = 0.9; }
+    if (r.combo != null && (r.combo -= dt) <= 0) { r.combo = null; if (alive.length && !r.path) { const list = BB.mv[1].filter(x => x !== b.last && x !== 'hop' && x !== 'jitter' && x !== 'blink'); doMove(r, list[Math.floor(Math.random() * list.length)], alive, T, ph); } }
+    r.sendT -= dt;
+    if (r.sendT <= 0) { r.sendT = 0.1; const ps = {}; for (const p of mem) ps[p.id] = { name: p.name, g: p.g, cls: p.cls, lv: p.lv, x: p.x, z: p.z, d: p.d, f: p.f, mv: p.mv, al: p.al, hp: p.hp, hm: p.hm };
+      toRoom(r, { t: 'ps', ps }); toRoom(r, { t: 'b', x: r2(b.x), z: r2(b.z), hp: Math.max(0, Math.round(b.hp)), st: ph }); }
+  }
+}, 50);
+setInterval(pushRooms, 2000); setInterval(render, 500);
+// ---------- 畫面 ----------
+function render() {
+  const on = Object.values(S.students); $('#nOnline').textContent = on.length;
+  $('#online').innerHTML = on.map(s => `<tr><td>${esc(s.name)}</td><td>${s.lv}</td><td>${CLS[s.cls] || ''}</td><td>${s.room ? esc((S.rooms.find(r => r.id === s.room) || {}).name) : '大廳'}</td></tr>`).join('') || '<tr><td colspan="4" class="hint">還沒有學生連線</td></tr>';
+  $('#rooms').innerHTML = S.rooms.map(r => {
+    const mem = r.members.map(id => S.students[id]).filter(Boolean), s = bossStats(r.lv, mem.length || 1), b = r.b;
+    const lvSel = `<select data-lv="${r.id}" ${r.status !== 'wait' ? 'disabled' : ''}>${Array.from({ length: 10 }, (_, i) => `<option ${i + 1 === r.lv ? 'selected' : ''} value="${i + 1}">魔王 Lv${i + 1}</option>`).join('')}</select>`;
+    const bSel = `<select data-boss="${r.id}" ${r.status !== 'wait' ? 'disabled' : ''}>${['rand', 'vape', 'coffee', 'candy'].map(k => `<option value="${k}" ${k === (r.status === 'wait' ? r.boss : r.btype) ? 'selected' : ''}>${bossName(k)}</option>`).join('')}</select>`;
+    const maxSel = `<select data-max="${r.id}" ${r.status !== 'wait' ? 'disabled' : ''}>${Array.from({ length: 9 }, (_, i) => `<option ${i + 2 === r.max ? 'selected' : ''} value="${i + 2}">最多 ${i + 2} 人</option>`).join('')}</select>`;
+    return `<div class="room ${r.status}"><h3>${esc(r.name)}<span class="badge">${ST[r.status]}</span></h3>
+      <div class="row">${bSel}</div><div class="row">${lvSel}${maxSel}<span class="hint">👥 ${mem.length}/${r.max}</span></div>
+      ${r.status === 'fight' ? `<div class="row">👑<div class="bar"><i style="width:${Math.max(0, b.hp / b.hpMax * 100)}%"></i></div><b>${Math.max(0, Math.round(b.hp)).toLocaleString()}</b></div><div class="hint">${r.quiz ? `❓ 全體問答中：已作答 ${Object.keys(r.quiz.ans).length}/${mem.length}｜` : r.rage ? '🔥 狂暴模式｜' : ''}⏱ 剩下 ${Math.floor(Math.max(0, r.t) / 60)}:${String(Math.floor(Math.max(0, r.t) % 60)).padStart(2, '0')}</div>`
+        : r.status === 'wait' ? `<div class="hint">開打時魔王血量 ${s.hp.toLocaleString()}、攻擊 ${s.dmg}</div>` : `<div class="hint">${esc(r.result || '')}${r.lastMembers ? '｜參加：' + r.lastMembers.map(esc).join('、') : ''}</div>`}
+      <ul>${mem.map(p => `<li>${esc(p.name)} <span class="hint">Lv${p.lv} ${CLS[p.cls] || ''}</span>${r.status === 'fight' ? `<span class="hpb"><i style="width:${Math.round(100 * Math.max(0, (p.hp || 0) / (p.hm || 1)))}%"></i></span>${p.al === 0 ? '💤' : ''}<span class="hint">⚔${p.dmg || 0}</span>` : ''}<button class="x" data-kick="${r.id}|${p.id}">踢出</button></li>`).join('') || '<li class="hint">等待學生加入……</li>'}</ul>
+      <div class="row">${r.status === 'wait' ? `<button class="go" data-start="${r.id}" ${mem.length ? '' : 'disabled'}>⚔ 開始戰鬥</button>` : ''}${r.status === 'fight' ? `<button class="stop" data-end="${r.id}">■ 結束戰鬥</button>` : ''}${r.status === 'win' || r.status === 'lose' ? `<button data-reset="${r.id}">↺ 重新開放</button>` : ''}
+      ${r.status !== 'fight' ? `<button class="stop" data-del="${r.id}">刪除</button>` : ''}</div></div>`; }).join('') || '<p class="hint">還沒有場次，請在左邊「② 建立場次」。</p>';
+}
+$('#rooms').addEventListener('change', e => { const t = e.target, r = S.rooms.find(r => r.id === (t.dataset.lv || t.dataset.max || t.dataset.boss)); if (!r || r.status !== 'wait') return;
+  if (t.dataset.boss) r.boss = t.value; else if (t.dataset.lv) r.lv = +t.value; else { r.max = +t.value; while (r.members.length > r.max) { const id = r.members.pop(); send(id, { t: 'kicked', why: '場次人數調整了，請換一個場次' }); if (S.students[id]) S.students[id].room = null; } } pushRooms(); render(); });
+$('#rooms').addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; const id = t.dataset.start || t.dataset.end || t.dataset.reset || t.dataset.del; const r = S.rooms.find(r => r.id === id);
+  if (t.dataset.start && r) startRoom(r);
+  if (t.dataset.end && r && confirm(`確定要結束「${r.name}」的戰鬥嗎？`)) endRoom(r, false, '老師結束了這場戰鬥');
+  if (t.dataset.reset && r) resetRoom(r);
+  if (t.dataset.del && r) { for (const sid of r.members) { send(sid, { t: 'kicked', why: '老師關閉了這個場次' }); if (S.students[sid]) S.students[sid].room = null; } S.rooms = S.rooms.filter(x => x !== r); pushRooms(); render(); }
+  if (t.dataset.kick) { const [rid, sid] = t.dataset.kick.split('|'), rr = S.rooms.find(x => x.id === rid); if (!rr) return;
+    if (rr.status === 'fight') send(sid, { t: 'end', win: false, why: '老師請你離開戰場' }); else send(sid, { t: 'kicked', why: '老師請你離開這個場次' });
+    rr.members = rr.members.filter(x => x !== sid); if (S.students[sid]) S.students[sid].room = null; toRoom(rr, rr.status === 'fight' ? { t: 'left', id: sid } : { t: 'lobby', players: lobbyOf(rr) }); pushRooms(); render(); } });
+window.addEventListener('beforeunload', e => { if (S.peer) { e.preventDefault(); e.returnValue = ''; } });
+render();
+</script>
+</body>
+</html>

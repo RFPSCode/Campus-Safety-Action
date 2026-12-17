@@ -1,0 +1,5 @@
+dist/
+node_modules/
+tools/sprites/work/out/
+tools/sprites/work/specs/
+__pycache__/

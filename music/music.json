@@ -1,0 +1,47 @@
+{
+ "title": {
+  "loop": 35.55556,
+  "start": 0.5,
+  "intro": 0
+ },
+ "campus": {
+  "loop": 32.0,
+  "start": 0.5,
+  "intro": 0
+ },
+ "story": {
+  "loop": 45.71429,
+  "start": 0.5,
+  "intro": 0
+ },
+ "danger": {
+  "loop": 20.0,
+  "start": 0.5,
+  "intro": 0
+ },
+ "tragedy": {
+  "loop": 29.09091,
+  "start": 0.5,
+  "intro": 0
+ },
+ "boss": {
+  "loop": 25.26315,
+  "start": 0.5,
+  "intro": 0
+ },
+ "victory": {
+  "loop": 14.54546,
+  "start": 18.18184,
+  "intro": 3.6364
+ },
+ "defeat": {
+  "loop": 16.0,
+  "start": 20.0,
+  "intro": 4.0
+ },
+ "ending": {
+  "loop": 44.65116,
+  "start": 0.5,
+  "intro": 0
+ }
+}
