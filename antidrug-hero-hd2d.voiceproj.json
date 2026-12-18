@@ -4,7 +4,7 @@
  "id": "antidrug-hero-hd2d",
  "title": "龍山國小 校園安全小勇士",
  "description": "國小反毒 HD-2D 校園安全冒險遊戲的全部台詞（校門口、操場、福利社、涼亭四個關卡與開場、結局）。",
- "updated": "2026-12-18T15:50:12.239Z",
+ "updated": "2026-12-18T15:51:59.419Z",
  "engine": {
   "model": "qwen3-tts-customvoice",
   "language": "chinese",
@@ -2474,37 +2474,37 @@
   },
   {
    "id": "H-q1",
-   "role": "gender",
+   "role": "teacher",
    "text": "考考你：下面哪一個是性騷擾？",
    "instruct": "認真地提問"
   },
   {
    "id": "H-w1",
-   "role": "gender",
+   "role": "teacher",
    "text": "故意碰觸、偷看、偷拍或取笑別人的身體，說讓人不舒服的性方面的話，都是性騷擾。",
    "instruct": "認真地說明"
   },
   {
    "id": "H-q2",
-   "role": "gender",
+   "role": "teacher",
    "text": "如果有人碰你的身體，讓你覺得不舒服，你可以怎麼做？",
    "instruct": "認真地提問"
   },
   {
    "id": "H-w2",
-   "role": "gender",
+   "role": "teacher",
    "text": "你的身體是你自己的。說不要、趕快離開，告訴爸媽或老師。這不是你的錯。",
    "instruct": "溫柔地說明"
   },
   {
    "id": "H-q3",
-   "role": "gender",
+   "role": "teacher",
    "text": "看到同學被性騷擾，在旁邊的你可以怎麼幫忙？",
    "instruct": "認真地提問"
   },
   {
    "id": "H-w3",
-   "role": "gender",
+   "role": "teacher",
    "text": "陪伴被欺負的同學，一起告訴老師。學校會保護他，也會處理這件事。",
    "instruct": "溫柔地說明"
   },
@@ -2895,7 +2895,7 @@
   {
    "id": "X-c3",
    "role": "principal",
-   "text": "你們做得非常好！這不是小玲的錯，老師會聯絡爸媽和警察一起處理。",
+   "text": "你們做得非常好！這不是小玲的錯，校長會聯絡爸媽和警察一起處理。",
    "instruct": "認真、溫暖地說"
   },
   {
@@ -2906,37 +2906,37 @@
   },
   {
    "id": "X-q1",
-   "role": "netsafe",
+   "role": "principal",
    "text": "網友要你傳照片，還說「這是我們的秘密」，你該怎麼做？",
    "instruct": "認真地提問"
   },
   {
    "id": "X-w1",
-   "role": "netsafe",
+   "role": "principal",
    "text": "跟你要照片、要你保密的網友，可能想傷害你。不傳、不回，截圖存證，馬上告訴大人。",
    "instruct": "認真地說明"
   },
   {
    "id": "X-q2",
-   "role": "netsafe",
+   "role": "principal",
    "text": "如果照片已經傳出去，對方還威脅你，該怎麼辦？",
    "instruct": "認真地提問"
   },
   {
    "id": "X-w2",
-   "role": "netsafe",
+   "role": "principal",
    "text": "被威脅不是你的錯！不要照做，馬上告訴大人，請大人報警，也可以打113保護專線。",
    "instruct": "溫柔地說明"
   },
   {
    "id": "X-q3",
-   "role": "netsafe",
+   "role": "principal",
    "text": "有人在群組裡轉傳別人的私密照片，你應該怎麼做？",
    "instruct": "認真地提問"
   },
   {
    "id": "X-w3",
-   "role": "netsafe",
+   "role": "principal",
    "text": "不看、不轉傳、不存下來，並告訴大人。轉傳別人的私密照片，會讓人受傷，也是違法的。",
    "instruct": "認真地說明"
   },
