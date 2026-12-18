@@ -201,6 +201,7 @@ body.cut #keyhint,body.touch #keyhint{display:none}
 @media (max-height:520px){.club .role{font-size:11px}.club canvas{width:36px;height:48px}.club .sk{display:none}#clubs .ct{font-size:20px}#clubs .cs{display:none}#clubgrid{max-height:70vh}#emb{width:44px;height:44px}#logo .sch{margin:3px auto;font-size:13px}.act{width:64px;height:64px;font-size:24px}.act.mag{width:54px;height:54px;font-size:20px;margin-bottom:36px}#stats{padding:3px 8px;gap:6px}#stats .lv b{font-size:18px}#stats .pw{font-size:12px}#bossbar .nm{font-size:14px}#fact{bottom:84px;font-size:14px}#lvup h2{font-size:20px}#logo .l1{font-size:46px}#logo .l2{font-size:15px;margin-top:6px}#title{gap:8px}#pick canvas{width:48px;height:64px}#pick .btn{padding:6px 14px}#dlg{min-height:92px;padding:8px 12px;bottom:6px;gap:10px}#por{width:68px;height:68px}#name{margin-bottom:4px}#txt{font-size:16px;min-height:2.4em;line-height:1.45}#choices{top:8px;transform:translateX(-50%);gap:6px}#choices .btn{padding:7px 14px;font-size:15px}#mini{width:96px;height:80px}#card .know{font-size:15px;margin:6px 0}#card canvas{width:56px;height:56px}#cert ul{font-size:13px;margin:4px 0}#cert h1{font-size:28px}}
 @media (max-width:820px){#clubgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){#stats .bars{width:90px}#mini{width:108px;height:90px}#por{width:76px;height:76px}#dlg{min-height:118px;padding:10px}#badges canvas{width:26px;height:26px}}
+#cgtabs .btn.cglock{opacity:.55;filter:grayscale(1)}.cglocked{text-align:center;padding:48px 16px;font-size:20px;line-height:1.8;color:#ddd}.cglocked small{color:#aaa;font-size:15px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -1542,15 +1543,22 @@ function renderStoryGallery() {
   $('#cgGenB').classList.toggle('on', g === 'b');
   $('#cgGenG').classList.toggle('on', g === 'g');
   tabs.innerHTML = '';
+  const cleared = ev => typeof done !== 'undefined' && !!done[ev.id];
   EVENTS.forEach((ev, idx) => {
     const b = document.createElement('button');
-    b.className = 'btn' + (idx === _cgGalIdx ? ' on' : '');
-    b.textContent = `第${idx + 1}章 ${ev.title}`;
+    const ok = cleared(ev);
+    b.className = 'btn' + (idx === _cgGalIdx ? ' on' : '') + (ok ? '' : ' cglock');
+    b.textContent = ok ? `第${idx + 1}章 ${ev.title}` : `🔒 第${idx + 1}章 ？？？`;
     b.onclick = () => { _cgGalIdx = idx; renderStoryGallery(); };
     tabs.appendChild(b);
   });
   const ev = EVENTS[_cgGalIdx];
   body.innerHTML = '';
+  if (!cleared(ev)) {
+    const n = EVENTS.filter(cleared).length;
+    body.innerHTML = `<div class="cglocked">🔒<br>通過第${_cgGalIdx + 1}章的關卡、擊退魔王後，<br>才能在圖鑑裡觀看這一章的劇情。<br><small>目前已解鎖 ${n}／${EVENTS.length} 章</small></div>`;
+    return;
+  }
   const groups = [
     { label: `開場情境（${ev.title}）`, ids: ev.intro || [] },
     ...(ev.options || []).map((op, oi) => ({
@@ -1586,6 +1594,10 @@ function renderStoryGallery() {
 }
 function openStoryGallery() {
   _cgGalGender = gender === 'g' ? 'g' : 'b';
+  if (typeof done !== 'undefined' && !done[EVENTS[_cgGalIdx].id]) {
+    const first = EVENTS.findIndex(e => done[e.id]);
+    if (first >= 0) _cgGalIdx = first;
+  }
   renderStoryGallery();
   $('#cgmodal').classList.remove('hide');
 }
