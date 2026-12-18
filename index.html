@@ -67,6 +67,8 @@ body.has-cg.choosing #choices .btn{padding:10px 16px;font-size:clamp(15px,2.1vw,
 #dlg{z-index:30;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(940px,96vw);min-height:150px;display:flex;gap:14px;padding:14px 18px 14px 14px;cursor:pointer}
 #por{flex:0 0 auto;width:118px;height:118px;border:2px solid var(--gold2);background:radial-gradient(#3b4d8f,#151d44);border-radius:4px;image-rendering:pixelated}
 #dlg.nar #por{display:none}
+#porimg{flex:0 0 auto;width:118px;height:118px;border:2px solid var(--gold2);border-radius:4px;object-fit:cover;background:#eef0f6;transform-origin:50% 100%;transition:transform .08s}
+#dlg.nar #porimg{display:none}
 #dlg.nar #txt{font-style:normal;color:#ffe9b8}
 #dtext{flex:1;min-width:0;position:relative}
 #name{display:inline-block;font-weight:900;font-size:clamp(14px,2vw,17px);color:var(--ink);background:linear-gradient(#ffe7a8,#e0b85a);padding:2px 12px;border-radius:3px;margin-bottom:8px;box-shadow:0 2px 0 #6b4f1c}
@@ -200,7 +202,7 @@ body.cut #keyhint,body.touch #keyhint{display:none}
 #cert img{width:64px;height:64px}
 @media (max-height:520px){.club .role{font-size:11px}.club canvas{width:36px;height:48px}.club .sk{display:none}#clubs .ct{font-size:20px}#clubs .cs{display:none}#clubgrid{max-height:70vh}#emb{width:44px;height:44px}#logo .sch{margin:3px auto;font-size:13px}.act{width:64px;height:64px;font-size:24px}.act.mag{width:54px;height:54px;font-size:20px;margin-bottom:36px}#stats{padding:3px 8px;gap:6px}#stats .lv b{font-size:18px}#stats .pw{font-size:12px}#bossbar .nm{font-size:14px}#fact{bottom:84px;font-size:14px}#lvup h2{font-size:20px}#logo .l1{font-size:46px}#logo .l2{font-size:15px;margin-top:6px}#title{gap:8px}#pick canvas{width:48px;height:64px}#pick .btn{padding:6px 14px}#dlg{min-height:92px;padding:8px 12px;bottom:6px;gap:10px}#por{width:68px;height:68px}#name{margin-bottom:4px}#txt{font-size:16px;min-height:2.4em;line-height:1.45}#choices{top:8px;transform:translateX(-50%);gap:6px}#choices .btn{padding:7px 14px;font-size:15px}#mini{width:96px;height:80px}#card .know{font-size:15px;margin:6px 0}#card canvas{width:56px;height:56px}#cert ul{font-size:13px;margin:4px 0}#cert h1{font-size:28px}}
 @media (max-width:820px){#clubgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:640px){#stats .bars{width:90px}#mini{width:108px;height:90px}#por{width:76px;height:76px}#dlg{min-height:118px;padding:10px}#badges canvas{width:26px;height:26px}}
+@media (max-width:640px){#stats .bars{width:90px}#mini{width:108px;height:90px}#por,#porimg{width:76px;height:76px}#dlg{min-height:118px;padding:10px}#badges canvas{width:26px;height:26px}}
 #cgtabs .btn.cglock{opacity:.55;filter:grayscale(1)}.cglocked{text-align:center;padding:48px 16px;font-size:20px;line-height:1.8;color:#ddd}.cglocked small{color:#aaa;font-size:15px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -222,7 +224,7 @@ body.cut #keyhint,body.touch #keyhint{display:none}
 <div id="fact" class="frame hide"></div>
 <div id="prompt" class="frame hide">💬 對話</div>
 <div id="story-cg" class="frame hide" aria-hidden="true"><img id="story-cg-img" alt="劇情插圖"></div>
-<div id="dlg" class="frame hide"><canvas id="por" width="48" height="48"></canvas><div id="dtext"><div id="name"></div><div id="txt"></div><div id="next" class="hide">▼</div></div></div>
+<div id="dlg" class="frame hide"><canvas id="por" width="48" height="48"></canvas><img id="porimg" class="hide" alt=""><div id="dtext"><div id="name"></div><div id="txt"></div><div id="next" class="hide">▼</div></div></div>
 <div id="choices" class="hide"></div>
 
 <div id="title">
@@ -2653,7 +2655,22 @@ function portraitFrames(role) {
   return PORT[role] = f;
 }
 const por = $('#por'), pg = por.getContext('2d');
+// ===== 精美對話頭像（avatars/{角色ID}.webp）；沒有圖的角色沿用像素頭像 =====
+const AVATAR_IDS = new Set(["abin","anan","angel","azhe","boyu","cheng","clerk","coach","counsel","dawei","devil","ding","drq","en","gender","guard","hao","hu","jie","kai","ling","me_b","me_g","mei","netsafe","nurse","pharm","pinyan","police","principal","qiang","qing","qiqi","teacher","tguard","tingting","uncle","vol","wen","xiang","xinyu","xuan","yu","yun"]);
+const AVATAR_IMG = {};
+for (const id of AVATAR_IDS) { const im = new Image(); im.src = `avatars/${id}.webp`; AVATAR_IMG[id] = im; }
+const porImg = $('#porimg');
 function drawPortrait(role, m) {
+  const av = AVATAR_IMG[role];
+  if (av && !av._bad) {
+    if (!av._hook) { av._hook = 1; av.onerror = () => { av._bad = 1; }; }
+    const src = `avatars/${role}.webp`;
+    if (porImg.getAttribute('src') !== src) porImg.src = src;
+    porImg.classList.remove('hide'); por.style.display = 'none';
+    porImg.style.transform = m > 0.15 ? `translateY(${-(m * 4).toFixed(1)}px) scale(${(1 + m * 0.03).toFixed(3)})` : '';
+    return;
+  }
+  porImg.classList.add('hide'); por.style.display = '';
   const fr = portraitFrames(role); if (!fr) return; const c = fr[m > 0.55 ? 2 : m > 0.15 ? 1 : 0];
   por.width = 48; por.height = 48; pg.imageSmoothingEnabled = false; pg.clearRect(0, 0, 48, 48);
   if (c.height === 96) pg.drawImage(c, 12, 0, 48, 48, 0, 0, 48, 48); else if (c.height === 48) pg.drawImage(c, 6, 0, 24, 24, 0, 0, 48, 48); else if (c.height === 32) pg.drawImage(c, 2, 0, 20, 20, 4, 2, 40, 40); else pg.drawImage(c, 0, 0, 24, 24, 0, 0, 48, 48);

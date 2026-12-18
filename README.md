@@ -15,6 +15,7 @@
 - `teacher.html`：教師控制台，用於多人團戰，使用方式見 `反毒大決戰_教師使用說明.txt`
 - `music/`：背景音樂
 - `story_cg/`：劇情插圖（CG）
+- `avatars/`：角色對話頭像（`角色ID.webp`，沒有圖的角色自動用像素頭像）
 - `models/`：Blender 匯出的 3D 模型（.glb）放置處，說明見 `models/README.txt`
 - `voice/`：放語音工作室匯出的 `all.txt`、`map.txt`（沒有放時會用瀏覽器的電腦語音）
 

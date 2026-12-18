@@ -4,7 +4,7 @@
  "id": "antidrug-hero-hd2d",
  "title": "龍山國小 校園安全小勇士",
  "description": "國小反毒 HD-2D 校園安全冒險遊戲的全部台詞（校門口、操場、福利社、涼亭四個關卡與開場、結局）。",
- "updated": "2026-12-18T15:51:59.419Z",
+ "updated": "2026-12-18T16:15:08.959Z",
  "engine": {
   "model": "qwen3-tts-customvoice",
   "language": "chinese",

@@ -82,7 +82,11 @@ if (fs.existsSync(cgSrcDir)) {
   }
 }
 html = html.replace('/*__STORY_CG__*/{}', () => JSON.stringify(storyCgIndex));
-for (const dir of ['story_cg', 'models']) {
+{ const ad = path.join(root, 'avatars');
+  const ids = fs.existsSync(ad) ? fs.readdirSync(ad).filter(f => f.endsWith('.webp')).map(f => f.slice(0, -5)).sort() : [];
+  html = html.replace('/*__AVATARS__*/[]', () => JSON.stringify(ids));
+  console.log(`對話頭像：${ids.length} 位角色`); }
+for (const dir of ['story_cg', 'models', 'avatars']) {
   const srcDir = path.join(root, dir), dstDir = path.join(root, 'dist', dir);
   if (fs.existsSync(srcDir)) fs.cpSync(srcDir, dstDir, { recursive: true });
 }
