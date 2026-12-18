@@ -4,7 +4,7 @@
  "id": "antidrug-hero-hd2d",
  "title": "龍山國小 校園安全小勇士",
  "description": "國小反毒 HD-2D 校園安全冒險遊戲的全部台詞（校門口、操場、福利社、涼亭四個關卡與開場、結局）。",
- "updated": "2026-12-06T03:34:13.701Z",
+ "updated": "2026-12-18T15:50:12.239Z",
  "engine": {
   "model": "qwen3-tts-customvoice",
   "language": "chinese",
@@ -43,12 +43,12 @@
   },
   {
    "id": "teacher",
-   "name": "林老師",
-   "speaker": "serena",
+   "name": "蔡主任",
+   "speaker": "eric",
    "instruct": "",
    "post": {
     "enabled": true,
-    "preset": "一般女聲",
+    "preset": "一般男聲",
     "pitchHz": 0,
     "pitchLock": 0.6,
     "formant": 1
@@ -179,7 +179,7 @@
   },
   {
    "id": "guard",
-   "name": "警衛王伯伯",
+   "name": "警衛洪伯伯",
    "speaker": "ryan",
    "instruct": "",
    "post": {
@@ -194,7 +194,7 @@
   },
   {
    "id": "nurse",
-   "name": "護理師陳阿姨",
+   "name": "護理師林阿姨",
    "speaker": "serena",
    "instruct": "",
    "post": {
@@ -237,16 +237,16 @@
   },
   {
    "id": "principal",
-   "name": "校長",
-   "speaker": "uncle_fu",
+   "name": "游校長",
+   "speaker": "serena",
    "instruct": "",
    "post": {
     "enabled": true,
-    "preset": "渾厚男聲",
-    "pitchHz": 105,
+    "preset": "自訂",
+    "pitchHz": 205,
     "pitchLock": 0.6,
-    "formant": 0.95,
-    "bassDb": 2
+    "formant": 1,
+    "speed": 0.95
    }
   },
   {
@@ -409,7 +409,7 @@
   },
   {
    "id": "vol",
-   "name": "志工林媽媽",
+   "name": "志工陳阿姨",
    "speaker": "serena",
    "instruct": "",
    "post": {
@@ -423,7 +423,7 @@
   },
   {
    "id": "drq",
-   "name": "反毒小博士何老師",
+   "name": "反毒小博士李老師",
    "speaker": "serena",
    "instruct": "",
    "post": {
@@ -438,7 +438,7 @@
   },
   {
    "id": "gender",
-   "name": "蔡老師(健康教育)",
+   "name": "王老師(健康教育)",
    "speaker": "serena",
    "instruct": "",
    "post": {
@@ -579,7 +579,7 @@
   },
   {
    "id": "counsel",
-   "name": "張老師(輔導室)",
+   "name": "黃老師(輔導室)",
    "speaker": "serena",
    "instruct": "",
    "post": {
@@ -609,14 +609,14 @@
   {
    "id": "coach",
    "name": "陳教練(體育組)",
-   "speaker": "ryan",
+   "speaker": "vivian",
    "instruct": "",
    "post": {
     "enabled": true,
     "preset": "自訂",
-    "pitchHz": 138,
+    "pitchHz": 235,
     "pitchLock": 0.6,
-    "formant": 1,
+    "formant": 1.03,
     "speed": 1.06
    }
   },
@@ -633,6 +633,65 @@
     "formant": 1.08,
     "speed": 1
    }
+  },
+  {
+   "id": "xinyu",
+   "name": "心妤(六年級)",
+   "speaker": "vivian",
+   "instruct": "",
+   "post": {
+    "enabled": true,
+    "preset": "自訂",
+    "pitchHz": 250,
+    "pitchLock": 0.6,
+    "formant": 1.07,
+    "speed": 1.04
+   }
+  },
+  {
+   "id": "xuan",
+   "name": "小萱(四年級)",
+   "speaker": "vivian",
+   "instruct": "",
+   "post": {
+    "enabled": true,
+    "preset": "自訂",
+    "pitchHz": 315,
+    "pitchLock": 0.6,
+    "formant": 1.2,
+    "speed": 0.93
+   }
+  },
+  {
+   "id": "qiang",
+   "name": "阿強(六年級)",
+   "speaker": "aiden",
+   "instruct": "",
+   "post": {
+    "enabled": true,
+    "preset": "自訂",
+    "pitchHz": 175,
+    "pitchLock": 0.6,
+    "formant": 1,
+    "speed": 1.04,
+    "bassDb": 1,
+    "growl": 0.03
+   }
+  },
+  {
+   "id": "ding",
+   "name": "小丁(二年級)",
+   "speaker": "aiden",
+   "instruct": "",
+   "post": {
+    "enabled": true,
+    "preset": "自訂",
+    "pitchHz": 330,
+    "pitchLock": 0.6,
+    "formant": 1.25,
+    "speed": 0.94,
+    "trebleDb": 1
+   }
   }
  ],
  "lines": [
@@ -645,7 +704,7 @@
   {
    "id": "op-02",
    "role": "teacher",
-   "text": "同學，老師需要你的幫忙！校園裡到處都是毒品怪，校園內外還有十三個地方亮起了驚嘆號。",
+   "text": "同學，老師需要你的幫忙！校園裡到處都是毒品怪，校園內外還有十五個地方亮起了驚嘆號。",
    "instruct": "著急但溫柔"
   },
   {
@@ -669,13 +728,13 @@
   {
    "id": "op-08",
    "role": "angel",
-   "text": "毒毒魔把灰色的毒霧藏進十三個魔王的身體裡，讓有人碰毒品、欺負人，還做出危險、違法、不尊重別人的事。",
+   "text": "毒毒魔把灰色的毒霧藏進十五個魔王的身體裡，讓有人碰毒品、欺負人，還做出危險、違法、不尊重別人的事。",
    "instruct": "神祕、認真"
   },
   {
    "id": "op-09",
    "role": "angel",
-   "text": "打倒魔王，就能找回光之碎片。集滿十三片，就能淨化整個校園！",
+   "text": "打倒魔王，就能找回光之碎片。集滿十五片，就能淨化整個校園！",
    "instruct": "充滿希望"
   },
   {
@@ -699,7 +758,7 @@
   {
    "id": "op-06",
    "role": "teacher",
-   "text": "打敗十三個魔王、集滿十三個徽章以後，回到司令台來找我！",
+   "text": "打敗十五個魔王、集滿十五個徽章以後，回到司令台來找我！",
    "instruct": "開心地叮嚀"
   },
   {
@@ -956,25 +1015,25 @@
   },
   {
    "id": "e2-c3",
-   "role": "teacher",
+   "role": "principal",
    "text": "太棒了！你不但拒絕了，還勸告朋友，這叫做友誼勸誡。",
    "instruct": "開心地稱讚"
   },
   {
    "id": "e2-c4",
-   "role": "teacher",
+   "role": "principal",
    "text": "真正的朋友，不會逼你做傷害身體的事。",
    "instruct": "溫柔、認真"
   },
   {
    "id": "e2-q",
-   "role": "teacher",
+   "role": "principal",
    "text": "朋友說，不敢試就是膽小鬼。哪一句回答最好？",
    "instruct": "輕快地提問"
   },
   {
    "id": "e2-qok",
-   "role": "teacher",
+   "role": "principal",
    "text": "說得好！敢說不，才是真正的勇敢。",
    "instruct": "開心地稱讚"
   },
@@ -1148,25 +1207,25 @@
   },
   {
    "id": "e4-c3",
-   "role": "teacher",
+   "role": "principal",
    "text": "非常好！不赴約、不給個人資料、告訴大人，就能保護自己。",
    "instruct": "開心地稱讚"
   },
   {
    "id": "e4-c4",
-   "role": "teacher",
+   "role": "principal",
    "text": "網路上要你保密、說要送你東西的人，都要特別小心。",
    "instruct": "認真地叮嚀"
   },
   {
    "id": "e4-q",
-   "role": "teacher",
+   "role": "principal",
    "text": "網友說要送你禮物，要你給他住址，你應該怎麼做？",
    "instruct": "輕快地提問"
   },
   {
    "id": "e4-qok",
-   "role": "teacher",
+   "role": "principal",
    "text": "答對了！個人資料要好好保護，不能隨便給別人。",
    "instruct": "開心地稱讚"
   },
@@ -1772,31 +1831,31 @@
   },
   {
    "id": "p2-c4",
-   "role": "teacher",
+   "role": "principal",
    "text": "做得好！被威脅、被要錢，不要保守祕密，一定要告訴老師和家長。",
    "instruct": "開心、清楚地說"
   },
   {
    "id": "p2-q",
-   "role": "teacher",
+   "role": "principal",
    "text": "考考你：有人威脅你交出零用錢，還不准你告訴別人，應該怎麼做？",
    "instruct": "輕快地提問"
   },
   {
    "id": "p2-qok",
-   "role": "teacher",
+   "role": "principal",
    "text": "答對了！壞祕密不用守，告訴大人才能保護自己。",
    "instruct": "開心地稱讚"
   },
   {
    "id": "p2-q2",
-   "role": "teacher",
+   "role": "principal",
    "text": "再一題：下面哪一個，最符合霸凌的特徵？",
    "instruct": "輕快地提問"
   },
   {
    "id": "p2-q2ok",
-   "role": "teacher",
+   "role": "principal",
    "text": "答對了！故意、一再重複、力量不對等，就是霸凌的特徵。",
    "instruct": "開心地稱讚"
   },
@@ -1826,13 +1885,13 @@
   },
   {
    "id": "e2-q2",
-   "role": "teacher",
+   "role": "principal",
    "text": "再一題：電子煙的煙，對身體有什麼影響？",
    "instruct": "輕快地提問"
   },
   {
    "id": "e2-q2ok",
-   "role": "teacher",
+   "role": "principal",
    "text": "答對了！電子煙不是玩具，會傷害肺部，還會讓人上癮。",
    "instruct": "開心地稱讚"
   },
@@ -1850,13 +1909,13 @@
   },
   {
    "id": "e4-q2",
-   "role": "teacher",
+   "role": "principal",
    "text": "再一題：在網路上，下面哪一個可以放心分享？",
    "instruct": "輕快地提問"
   },
   {
    "id": "e4-q2ok",
-   "role": "teacher",
+   "role": "principal",
    "text": "答對了！分享之前先想一想，個人資料要保護好。",
    "instruct": "開心地稱讚"
   },
@@ -1929,13 +1988,13 @@
   {
    "id": "g-01",
    "role": "guard",
-   "text": "我是警衛王伯伯，每天守在校門口，保護大家的安全。",
+   "text": "我是警衛洪伯伯，每天守在校門口，保護大家的安全。",
    "instruct": "和藹、穩重"
   },
   {
    "id": "g-02",
    "role": "guard",
-   "text": "最近常有人在校門口亂發東西，王伯伯考考你，看你夠不夠機警！",
+   "text": "最近常有人在校門口亂發東西，洪伯伯考考你，看你夠不夠機警！",
    "instruct": "和藹、認真"
   },
   {
@@ -1977,31 +2036,31 @@
   {
    "id": "g-ok",
    "role": "guard",
-   "text": "答對了！王伯伯給你按個讚！",
+   "text": "答對了！洪伯伯給你按個讚！",
    "instruct": "開心地稱讚"
   },
   {
    "id": "g-no",
    "role": "guard",
-   "text": "差一點，聽王伯伯說明一下。",
+   "text": "差一點，聽洪伯伯說明一下。",
    "instruct": "溫和地說"
   },
   {
    "id": "g-end",
    "role": "guard",
-   "text": "你很機警！這個守護哨子送給你，有怪事就來找王伯伯。",
+   "text": "你很機警！這個守護哨子送給你，有怪事就來找洪伯伯。",
    "instruct": "欣慰、和藹"
   },
   {
    "id": "g-done",
    "role": "guard",
-   "text": "辛苦了，小勇士！校門口有王伯伯守著，放心去吧。",
+   "text": "辛苦了，小勇士！校門口有洪伯伯守著，放心去吧。",
    "instruct": "和藹地說"
   },
   {
    "id": "n-01",
    "role": "nurse",
-   "text": "我是健康中心的陳阿姨，專門照顧大家的身體。",
+   "text": "我是健康中心的林阿姨，專門照顧大家的身體。",
    "instruct": "溫柔、親切"
   },
   {
@@ -2223,7 +2282,7 @@
   {
    "id": "p-01",
    "role": "principal",
-   "text": "我是龍山國小的校長。聽說你正在保護校園，校長很感動。",
+   "text": "我是龍山國小的游校長。聽說你正在保護校園，校長很感動。",
    "instruct": "溫暖、穩重"
   },
   {
@@ -2296,7 +2355,7 @@
   {
    "id": "Q-01",
    "role": "drq",
-   "text": "我是反毒小博士何老師，專門陪大家練習反毒挑戰題！",
+   "text": "我是反毒小博士李老師，專門陪大家練習反毒挑戰題！",
    "instruct": "開朗、有活力"
   },
   {
@@ -2462,6 +2521,306 @@
    "instruct": "不甘心"
   },
   {
+   "id": "r3-01",
+   "role": "nar",
+   "text": "下課時的操場邊，六年級的心妤把幾個同學叫到身邊，小聲說著什麼。",
+   "instruct": "平穩地敘述，有點擔心"
+  },
+  {
+   "id": "r3-02",
+   "role": "xinyu",
+   "text": "我們來玩「不說話挑戰」！這個禮拜，誰都不准跟小萱說話。",
+   "instruct": "得意、帶頭地說"
+  },
+  {
+   "id": "r3-03",
+   "role": "xinyu",
+   "text": "誰跟她說話就輸了，以後也別想跟我們一起玩。",
+   "instruct": "高傲地說"
+  },
+  {
+   "id": "r3-04",
+   "role": "xuan",
+   "text": "大家怎麼都不理我……我到底做錯了什麼？",
+   "instruct": "難過、快哭出來"
+  },
+  {
+   "id": "r3-05",
+   "role": "devil",
+   "text": "只是個遊戲嘛！跟大家一起不理她，你才不會變成下一個。",
+   "instruct": "狡猾地慫恿"
+  },
+  {
+   "id": "r3-06",
+   "role": "angel",
+   "text": "故意帶頭讓大家冷落一個人，而且一天又一天，這是關係霸凌！",
+   "instruct": "焦急地提醒"
+  },
+  {
+   "id": "r3-a1",
+   "role": "nar",
+   "text": "你也不理小萱。一個禮拜後，她每天一個人坐在角落，連午餐都吃不下。",
+   "instruct": "低沉、難過"
+  },
+  {
+   "id": "r3-a2",
+   "role": "angel",
+   "text": "冷落也是一種傷害，跟著做就成了幫兇。",
+   "instruct": "難過地說"
+  },
+  {
+   "id": "r3-b1",
+   "role": "nar",
+   "text": "你偷偷傳紙條安慰小萱，可是在大家面前，你還是不敢理她。挑戰一直沒有停。",
+   "instruct": "低沉、擔心"
+  },
+  {
+   "id": "r3-b2",
+   "role": "angel",
+   "text": "偷偷關心很好，但要讓霸凌停下來，需要說出來，讓大人知道。",
+   "instruct": "溫柔地說"
+  },
+  {
+   "id": "r3-c1-b",
+   "role": "me_b",
+   "text": "我不玩這種挑戰！小萱，我們一起去玩吧。我也要告訴老師。",
+   "instruct": "勇敢、堅定地說"
+  },
+  {
+   "id": "r3-c1-g",
+   "role": "me_g",
+   "text": "我不玩這種挑戰！小萱，我們一起去玩吧。我也要告訴老師。",
+   "instruct": "勇敢、堅定地說"
+  },
+  {
+   "id": "r3-c2",
+   "role": "principal",
+   "text": "謝謝你說出來。故意讓大家冷落同學，就是關係霸凌，校長會好好處理。",
+   "instruct": "認真、溫和地說"
+  },
+  {
+   "id": "r3-c3",
+   "role": "xinyu",
+   "text": "我只是覺得好玩……沒想到小萱這麼難過。小萱，對不起。",
+   "instruct": "慚愧地說"
+  },
+  {
+   "id": "r3-end",
+   "role": "angel",
+   "text": "不跟著冷落、主動伸出手，再告訴大人，就能讓霸凌停下來！",
+   "instruct": "溫柔、肯定地說"
+  },
+  {
+   "id": "r3-q",
+   "role": "principal",
+   "text": "考考你：下面哪一個是關係霸凌？",
+   "instruct": "輕快地提問"
+  },
+  {
+   "id": "r3-qok",
+   "role": "principal",
+   "text": "答對了！帶頭讓大家故意冷落、忽視一個人，而且一再發生，就是關係霸凌。",
+   "instruct": "開心地稱讚"
+  },
+  {
+   "id": "r3-q2",
+   "role": "principal",
+   "text": "有人說「誰跟他說話就輸了」，你可以怎麼做？",
+   "instruct": "認真地提問"
+  },
+  {
+   "id": "r3-q2ok",
+   "role": "principal",
+   "text": "沒錯！不跟著冷落、主動陪伴，再請老師幫忙。",
+   "instruct": "開心地稱讚"
+  },
+  {
+   "id": "r3-boss",
+   "role": "devil",
+   "text": "小圈圈魔王，讓大家把他當成隱形人！",
+   "instruct": "生氣、壓低聲音"
+  },
+  {
+   "id": "r3-down",
+   "role": "devil",
+   "text": "有人先開口說話，小圈圈就散開了……",
+   "instruct": "不甘心"
+  },
+  {
+   "id": "GRr3-1",
+   "role": "pinyan",
+   "text": "和平小組最會化解冷戰了。連續答對三題，就送你暖心麥克風！",
+   "instruct": "親切地說"
+  },
+  {
+   "id": "GRr3-q",
+   "role": "pinyan",
+   "text": "班上有人發起「不跟某人說話」的挑戰，你該怎麼做？",
+   "instruct": "認真地提問"
+  },
+  {
+   "id": "GRr3-w",
+   "role": "pinyan",
+   "text": "集體冷落也是關係霸凌。不跟著做、主動關心，再請老師幫忙。",
+   "instruct": "溫和地說明"
+  },
+  {
+   "id": "GRr3-g",
+   "role": "pinyan",
+   "text": "答對了！有了暖心麥克風，小圈圈魔王的攻擊只剩一半威力！",
+   "instruct": "開心地說"
+  },
+  {
+   "id": "p3-01",
+   "role": "nar",
+   "text": "放學後的社區公園，二年級的小丁正排隊等溜滑梯。",
+   "instruct": "平穩地敘述"
+  },
+  {
+   "id": "p3-02",
+   "role": "qiang",
+   "text": "走開！這裡是我的地盤，小不點不准玩！",
+   "instruct": "兇巴巴地說"
+  },
+  {
+   "id": "p3-03",
+   "role": "ding",
+   "text": "好痛……他每天都推我，還踢沙子到我身上……",
+   "instruct": "害怕、帶哭腔"
+  },
+  {
+   "id": "p3-04",
+   "role": "qiang",
+   "text": "敢告訴大人，明天就讓你更好看！",
+   "instruct": "威脅地說"
+  },
+  {
+   "id": "p3-05",
+   "role": "devil",
+   "text": "他那麼壯，你也推回去啊！以暴制暴最痛快！",
+   "instruct": "狡猾地慫恿"
+  },
+  {
+   "id": "p3-06",
+   "role": "angel",
+   "text": "一直故意推人、踢人，欺負比較小的同學，這是肢體霸凌！",
+   "instruct": "焦急地提醒"
+  },
+  {
+   "id": "p3-a1",
+   "role": "nar",
+   "text": "你和阿強扭打成一團，兩個人都受傷了，小丁嚇得大哭。",
+   "instruct": "低沉、難過"
+  },
+  {
+   "id": "p3-a2",
+   "role": "angel",
+   "text": "以暴制暴，只會讓更多人受傷。",
+   "instruct": "難過地說"
+  },
+  {
+   "id": "p3-b1",
+   "role": "nar",
+   "text": "小丁再也不敢來公園。沒過幾天，阿強又找上了另一個小朋友。",
+   "instruct": "低沉、擔心"
+  },
+  {
+   "id": "p3-b2",
+   "role": "angel",
+   "text": "躲起來不能解決問題，霸凌只會繼續下去。",
+   "instruct": "溫柔地說"
+  },
+  {
+   "id": "p3-c1-b",
+   "role": "me_b",
+   "text": "阿強，停！推人很危險！小丁，我們先去找大人。",
+   "instruct": "勇敢、堅定地說"
+  },
+  {
+   "id": "p3-c1-g",
+   "role": "me_g",
+   "text": "阿強，停！推人很危險！小丁，我們先去找大人。",
+   "instruct": "勇敢、堅定地說"
+  },
+  {
+   "id": "p3-c2",
+   "role": "principal",
+   "text": "謝謝你們告訴校長。在校外欺負同學一樣是霸凌，校長會通知家長，一起保護小丁。",
+   "instruct": "認真、溫和地說"
+  },
+  {
+   "id": "p3-c3",
+   "role": "qiang",
+   "text": "我……我只是想先玩。對不起，我不會再推人了。",
+   "instruct": "慚愧地說"
+  },
+  {
+   "id": "p3-end",
+   "role": "angel",
+   "text": "不以暴制暴、先遠離危險、不守壞祕密，馬上告訴大人！",
+   "instruct": "溫柔、肯定地說"
+  },
+  {
+   "id": "p3-q",
+   "role": "principal",
+   "text": "考考你：下面哪一個是肢體霸凌？",
+   "instruct": "輕快地提問"
+  },
+  {
+   "id": "p3-qok",
+   "role": "principal",
+   "text": "答對了！故意又一再傷害別人的身體，欺負比較弱小的人，就是肢體霸凌。",
+   "instruct": "開心地稱讚"
+  },
+  {
+   "id": "p3-q2",
+   "role": "principal",
+   "text": "被欺負的人說「他叫我不能告訴大人」，你該怎麼辦？",
+   "instruct": "認真地提問"
+  },
+  {
+   "id": "p3-q2ok",
+   "role": "principal",
+   "text": "沒錯！被威脅的事是壞祕密，一定要告訴大人。",
+   "instruct": "開心地稱讚"
+  },
+  {
+   "id": "p3-boss",
+   "role": "devil",
+   "text": "推擠魔王，把大家通通推開！",
+   "instruct": "生氣、壓低聲音"
+  },
+  {
+   "id": "p3-down",
+   "role": "devil",
+   "text": "大家手拉著手，怎麼推也推不倒……",
+   "instruct": "不甘心、驚訝"
+  },
+  {
+   "id": "GRp3-1",
+   "role": "guard",
+   "text": "伯伯每天都看著大家放學回家。連續答對三題，這個勇氣鈴鐺就送你！",
+   "instruct": "親切地說"
+  },
+  {
+   "id": "GRp3-q",
+   "role": "guard",
+   "text": "有人一直推你、踢你，還威脅你不能說，你該怎麼做？",
+   "instruct": "認真地提問"
+  },
+  {
+   "id": "GRp3-w",
+   "role": "guard",
+   "text": "不以暴制暴，先保護自己；被威脅的事是壞祕密，一定要告訴家長和老師。",
+   "instruct": "溫和地說明"
+  },
+  {
+   "id": "GRp3-g",
+   "role": "guard",
+   "text": "答對了！有了勇氣鈴鐺，推擠魔王的攻擊只剩一半威力！",
+   "instruct": "開心地說"
+  },
+  {
    "id": "X-01",
    "role": "nar",
    "text": "社區圖書館前的長椅上，五年級的小玲盯著手機，臉色怪怪的。",
@@ -2535,7 +2894,7 @@
   },
   {
    "id": "X-c3",
-   "role": "teacher",
+   "role": "principal",
    "text": "你們做得非常好！這不是小玲的錯，老師會聯絡爸媽和警察一起處理。",
    "instruct": "認真、溫暖地說"
   },
@@ -2644,7 +3003,7 @@
   {
    "id": "G-01",
    "role": "gender",
-   "text": "我是健康教育的蔡老師，今天來聊聊怎麼保護自己的身體。",
+   "text": "我是健康教育的王老師，今天來聊聊怎麼保護自己的身體。",
    "instruct": "溫柔、親切"
   },
   {
@@ -2944,13 +3303,13 @@
   {
    "id": "V-01",
    "role": "vol",
-   "text": "我是志工林媽媽，舉著旗子幫大家擋車子，讓小朋友安全過馬路。",
+   "text": "我是志工陳阿姨，舉著旗子幫大家擋車子，讓小朋友安全過馬路。",
    "instruct": "溫柔、親切"
   },
   {
    "id": "V-02",
    "role": "vol",
-   "text": "要不要聽林媽媽說說路上的安全小祕訣？",
+   "text": "要不要聽陳阿姨說說路上的安全小祕訣？",
    "instruct": "溫柔地說"
   },
   {
@@ -2974,7 +3333,7 @@
   {
    "id": "V-done",
    "role": "vol",
-   "text": "回家路上也要小心，林媽媽在這裡幫你看著！",
+   "text": "回家路上也要小心，陳阿姨在這裡幫你看著！",
    "instruct": "溫柔地說"
   },
   {
@@ -3334,7 +3693,7 @@
   {
    "id": "GRr2-1",
    "role": "counsel",
-   "text": "被孤立的時候，心裡會很孤單。連續答對三題，張老師就送你心情守護卡。",
+   "text": "被孤立的時候，心裡會很孤單。連續答對三題，黃老師就送你心情守護卡。",
    "instruct": "親切地說"
   },
   {
@@ -3738,7 +4097,7 @@
   {
    "id": "Z-01",
    "role": "counsel",
-   "text": "我是輔導室的張老師。心裡有煩惱，都可以來找我聊聊。",
+   "text": "我是輔導室的黃老師。心裡有煩惱，都可以來找我聊聊。",
    "instruct": "溫柔、平靜"
   },
   {
@@ -4098,13 +4457,13 @@
   {
    "id": "ed-00",
    "role": "teacher",
-   "text": "你還沒集滿十三個徽章喔，地圖上的驚嘆號還在等你！",
+   "text": "你還沒集滿十五個徽章喔，地圖上的驚嘆號還在等你！",
    "instruct": "溫柔地提醒"
   },
   {
    "id": "ed-01",
    "role": "teacher",
-   "text": "恭喜你，集滿了十三個勇士徽章！",
+   "text": "恭喜你，集滿了十五個勇士徽章！",
    "instruct": "非常開心、驕傲"
   },
   {

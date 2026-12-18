@@ -1729,6 +1729,12 @@ async function rewindFx() {
   await say('rw-02', { noWait: true }); await sleep(800);
   await tweenU('danger', 0, 300); await tweenU('rewind', 0, 700); $('#rw').classList.add('hide');
 }
+function quizCgFor(ev, role) {
+  const okOp = ev.options.find(o => o.ok);
+  const ids = [...(ev.intro || []), ...((okOp && okOp.lines) || [])];
+  for (let i = ids.length - 1; i >= 0; i--) if (LINE[ids[i]] && LINE[ids[i]].role === role && STORY_CG_INDEX[ids[i]]) return ids[i];
+  return null;
+}
 async function runLines(ids, around) { preloadStoryCG(ids); for (const id of ids) { await spiritsFor(id, around); await say(id); } }
 function setupScene(ev, t) {
   const npc = ev.room ? ACT[ev.npc] : { e1: uncle, e2: hao, e3: yun, e4: null, e5: kai, t1: xiang, s1: SHOP.hu, h1: ACT.cheng, x1: ACT.ling, r3: ACT.xinyu, p3: ACT.qiang }[ev.id];
@@ -1792,7 +1798,10 @@ async function startEvent(t) {
   showSpirits(true, player); await say(ev.id + '-down'); await say('shard'); await say('bt-win');
   await runLines(okOp.lines.slice(1), player);
   for (const qz of ev.quizzes) for (;;) {
-    await say(qz.q, { noWait: true, cg: lastOkId, keepCg: true });
+    // 問答插圖只用「出題者本人」說話的那張，避免插圖人物和對話框名字、頭像不一致
+    const qzCg = quizCgFor(ev, LINE[qz.q].role);
+    if (qzCg) await say(qz.q, { noWait: true, cg: qzCg, keepCg: true });
+    else { hideStoryCG(); await say(qz.q, { noWait: true }); }
     const i = await choose(qz.opts);
     if (i === qz.ans) { SFX.ok(); await say(qz.ok, { keepCg: true }); break; }
     SFX.bad(); await say('qz-no', { noWait: true, keepCg: true }); await choose(['我再想一想'], qz.hint);
