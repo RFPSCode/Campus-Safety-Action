@@ -1981,7 +1981,12 @@ function buildClubs() {
       <div class="sk">⚔ <b>${C.pn}</b>：${C.pd}<br>✨ <b>${C.mn}</b>：${C.md}</div>
       <div class="role ${C.role}">${C.role === 'boss' ? '🎯 擅長打魔王，清小怪比較慢' : '🌀 擅長清小怪，打魔王比較慢'}</div>
       <div class="st"><span>清小怪</span>${bar(C.mobBar)}<span>打魔王</span>${bar(C.bossBar)}<span>體力</span>${bar(C.hp)}<span>速度</span>${bar(C.spd)}</div></div>`;
-    b.querySelector('.pv').appendChild(cv); if (P.cls === k) b.classList.add('cur');
+    const pv = b.querySelector('.pv'); pv.appendChild(cv);
+    // 社團立繪（avatars/club_{b|g}_{社團}.webp）；載入失敗就保留像素小人
+    const im = new Image(); im.className = 'clubimg'; im.alt = '';
+    im.onload = () => { cv.remove(); pv.appendChild(im); };
+    im.src = `avatars/club_${gender === 'g' ? 'g' : 'b'}_${k}.webp`;
+    if (P.cls === k) b.classList.add('cur');
     b.onclick = e => { e.stopPropagation(); if (performance.now() - clubsShownAt < 900) return; ac(); SFX.sel(); startGame(k); };
     grid.appendChild(b);
   }
