@@ -62,5 +62,31 @@ html = html.replace('/*__MUSF__*/{}', () => fs.readFileSync(path.join(root, 'mus
     html = html.replace('/*__PEOPLE__*/null', () => JSON.stringify(meta)); } }
 fs.copyFileSync(path.join(root, 'src/teacher.html'), path.join(root, 'dist/teacher.html'));   // 教師控制台（獨立網頁）
 html = html.replace('/*__EMBLEM__*/', () => "'data:image/png;base64," + fs.readFileSync(path.join(root, 'emblem160.png')).toString('base64') + "'");
+// ---- 內嵌 15 章劇情插圖索引（零 404 即時載入，支援所有章節與男女主角切換）----
+const storyCgIndex = {};
+const cgSrcDir = path.join(root, 'story_cg');
+if (fs.existsSync(cgSrcDir)) {
+  const cgSet = new Set(fs.readdirSync(cgSrcDir));
+  const seen = new Set();
+  for (const fn of cgSet) {
+    const m = fn.match(/^(.+?)(?:-(b|g))?\.(jpg|webp|png)$/i);
+    if (!m) continue;
+    const base = m[1];
+    if (seen.has(base)) continue;
+    seen.add(base);
+    const hasB = cgSet.has(`${base}-b.jpg`) || cgSet.has(`${base}-b.webp`);
+    const hasG = cgSet.has(`${base}-g.jpg`) || cgSet.has(`${base}-g.webp`);
+    const hasS = cgSet.has(`${base}.jpg`) || cgSet.has(`${base}.webp`);
+    if (hasB && hasG) storyCgIndex[base] = 2;
+    else if (hasS) storyCgIndex[base] = 1;
+  }
+}
+html = html.replace('/*__STORY_CG__*/{}', () => JSON.stringify(storyCgIndex));
+for (const dir of ['story_cg', 'models']) {
+  const srcDir = path.join(root, dir), dstDir = path.join(root, 'dist', dir);
+  if (fs.existsSync(srcDir)) fs.cpSync(srcDir, dstDir, { recursive: true });
+}
 fs.writeFileSync(path.join(root, 'dist/index.html'), html);
+fs.writeFileSync(path.join(root, 'index.html'), html);
+console.log(`劇情插圖索引：${Object.keys(storyCgIndex).length} 句已內嵌（同步輸出至 dist/index.html 與 index.html）`);
 console.log(`OK：${lines.length} 句、${proj.roles.length} 個角色；index.html ${(html.length/1024).toFixed(0)} KB`);

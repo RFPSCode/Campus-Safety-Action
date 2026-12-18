@@ -185,7 +185,7 @@ function placePrompt() {
   p.style.left = ((_pv.x + 1) / 2 * innerWidth) + 'px'; p.style.top = ((1 - _pv.y) / 2 * innerHeight) + 'px'; p.classList.remove('hide');
   const ev = nearEvent.ev;
   const key = inputMode === 'pad' ? '［Y］' : inputMode === 'key' || !document.body.classList.contains('touch') ? '［空白鍵］' : '';   // 依輸入方式顯示要按哪個鍵
-  const pt = key + (ev.talk ? '💬 和' + ROLE[ev.talk.id].name.replace(/\(.*\)/, '') + '說話' : ev === 'teacher' ? '💬 和老師說話' : ev.special === 'raid' ? `⚔ 反毒大決戰（多人連線，Lv${RAID_REQ}）` :  P.lv < ev.req ? `🔒 需要 Lv ${ev.req}` : prog[ev.id] === 'fight' ? '⚔ 挑戰魔王' : '❗ 查看');
+  const pt = key + (ev.talk ? '💬 和' + ROLE[ev.talk.id].name.replace(/\(.*\)/, '') + '說話' : ev === 'teacher' ? '💬 和老師說話' : ev.special === 'raid' ? `⚔ 反毒大決戰（多人連線，Lv${RAID_REQ}）` :  P.lv < ev.req ? `🔒 需要 Lv ${ev.req}` : prog[ev.id] === 'fight' ? '❗ 劇情問答・挑戰魔王' : '❗ 劇情問答');
   if (p.textContent !== pt) p.textContent = pt;
 }
 
@@ -1729,7 +1729,7 @@ async function rewindFx() {
   await say('rw-02', { noWait: true }); await sleep(800);
   await tweenU('danger', 0, 300); await tweenU('rewind', 0, 700); $('#rw').classList.add('hide');
 }
-async function runLines(ids, around) { for (const id of ids) { await spiritsFor(id, around); await say(id); } }
+async function runLines(ids, around) { preloadStoryCG(ids); for (const id of ids) { await spiritsFor(id, around); await say(id); } }
 function setupScene(ev, t) {
   const npc = ev.room ? ACT[ev.npc] : { e1: uncle, e2: hao, e3: yun, e4: null, e5: kai, t1: xiang, s1: SHOP.hu, h1: ACT.cheng, x1: ACT.ling, r3: ACT.xinyu, p3: ACT.qiang }[ev.id];
   const focusObj = npc || { pos: new THREE.Vector3(ev.pos[0], 0, ev.pos[1]) };
@@ -1761,23 +1761,25 @@ async function startEvent(t) {
   let { npc, item } = setupScene(ev, t);
   if (ev.room) { snapCam(); await sleep(200); await fadeTo(0); if (P.cls === ev.club) toast(`${CL().icon} 這裡是你的社團！完成後會得到更多經驗值`, 3000); }
   const okOp = ev.options.find(o => o.ok);
+  const lastIntroId = (ev.intro && ev.intro.length) ? ev.intro[ev.intro.length - 1] : null;
+  const lastOkId = (okOp && okOp.lines && okOp.lines.length) ? okOp.lines[okOp.lines.length - 1] : lastIntroId;
+  preloadStoryCG([...(ev.intro || []), ...(ev.options || []).flatMap(o => o.lines || [])]);
   await sleep(700);
-  if (prog[ev.id] !== 'fight') {
-    await chapter(CHAPTERS[ev.id], ev.title);
-    await runLines(ev.intro, player);
-    for (;;) {
-      await say('ask', { noWait: true });
-      const i = await choose(ev.options.map(o => o.t));
-      const op = ev.options[i];
-      if (op.ok) { SFX.ok(); burst(player.pos.x, 1.2, player.pos.z, ['#ffe28a', '#ffffff', '#8fffc0'], 60, 2.4, 1.2, -1); await runLines(op.lines.slice(0, 1), player); break; }
-      SFX.bad(); tweenU('danger', 1, 900); player.dizzy = true;
-      await runLines(op.lines, player); player.dizzy = false;
-      await say('rw-01'); await rewindFx(); await say('rw-03');
-    }
-    prog[ev.id] = 'fight'; save();
+  // 每一關卡打魔王前，皆進入含劇情插圖的情境問答
+  await chapter(CHAPTERS[ev.id], ev.title);
+  await runLines(ev.intro, player);
+  for (;;) {
+    await say('ask', { noWait: true, cg: lastIntroId, keepCg: true });
+    const i = await choose(ev.options.map(o => o.t));
+    const op = ev.options[i];
+    if (op.ok) { SFX.ok(); burst(player.pos.x, 1.2, player.pos.z, ['#ffe28a', '#ffffff', '#8fffc0'], 60, 2.4, 1.2, -1); await runLines(op.lines.slice(0, 1), player); break; }
+    SFX.bad(); tweenU('danger', 1, 900); player.dizzy = true;
+    await runLines(op.lines, player); player.dizzy = false;
+    await say('rw-01', { keepCg: true }); await rewindFx(); await say('rw-03', { cg: lastIntroId, keepCg: true });
   }
+  prog[ev.id] = 'fight'; save();
   // 魔王戰
-  showSpirits(true, player); await say(ev.id + '-boss'); hideDlg(); showSpirits(false);
+  showSpirits(true, player); await say(ev.id + '-boss', { keepCg: true }); hideDlg(); showSpirits(false);
   item.visible = false; camExplore();
   const win = await bossBattle(ev);
   if (!win) {
@@ -1790,10 +1792,10 @@ async function startEvent(t) {
   showSpirits(true, player); await say(ev.id + '-down'); await say('shard'); await say('bt-win');
   await runLines(okOp.lines.slice(1), player);
   for (const qz of ev.quizzes) for (;;) {
-    await say(qz.q, { noWait: true });
+    await say(qz.q, { noWait: true, cg: lastOkId, keepCg: true });
     const i = await choose(qz.opts);
-    if (i === qz.ans) { SFX.ok(); await say(qz.ok); break; }
-    SFX.bad(); await say('qz-no', { noWait: true }); await choose(['我再想一想'], qz.hint);
+    if (i === qz.ans) { SFX.ok(); await say(qz.ok, { keepCg: true }); break; }
+    SFX.bad(); await say('qz-no', { noWait: true, keepCg: true }); await choose(['我再想一想'], qz.hint);
   }
   hideDlg(); showSpirits(false);
   if (ev.id === 'e4') { item.visible = true; item.position.set(24.5, 0.62, 24.1); item.rotation.x = -1.1; }
@@ -2116,7 +2118,7 @@ function safeLoop(now) { requestAnimationFrame(safeLoop);
   if (now && now - lastF < 13) return; lastF = now || 0;   // 最多每秒 60 幀：120Hz 螢幕（iPad Pro）不用多算一倍
   try { loop(); } catch (err) { if (loopErrN++ < 5) console.error('[loop]', err); } }
 (document.fonts ? Promise.race([document.fonts.ready, sleep(2500)]) : sleep(10)).then(() => {
-  $('#loadmsg').textContent = P.lv > 1 ? `上次玩到 Lv ${P.lv}，選擇角色繼續冒險！` : '選擇你的角色，開始冒險！'; $('#pick').classList.remove('hide'); $('#bVoice2').classList.remove('hide');
+  $('#loadmsg').textContent = P.lv > 1 ? `上次玩到 Lv ${P.lv}，選擇角色繼續冒險！` : '選擇你的角色，開始冒險！'; $('#pick').classList.remove('hide'); $('#bVoice2').classList.remove('hide'); $('#bGallery2').classList.remove('hide');
 });
 loadVoice();
 gfxApply(GFX.tier, true);

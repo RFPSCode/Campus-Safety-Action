@@ -31,8 +31,40 @@ button{font-family:inherit}
 #tools button{font-size:18px;width:40px;height:40px;padding:0}
 #prompt{position:fixed;transform:translate(-50%,-100%);font-weight:900;font-size:16px;padding:6px 12px;cursor:pointer;animation:bob 1s ease-in-out infinite;white-space:nowrap}
 @keyframes bob{50%{margin-top:-6px}}
+/* story CG illustration stage */
+#story-cg{position:fixed;left:50%;bottom:calc(176px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(760px,90vw);max-height:calc(100vh - 220px);aspect-ratio:16/9;padding:6px;background:rgba(12,18,40,.92);border:2px solid var(--gold2);border-radius:10px;box-shadow:0 16px 48px rgba(0,0,0,.65);z-index:25;pointer-events:none;transition:opacity .22s ease,transform .22s ease;opacity:1}
+#story-cg.hide{display:none;opacity:0;transform:translateX(-50%) translateY(8px)}
+#story-cg.loading{opacity:.35}
+#story-cg-img{width:100%;height:100%;object-fit:cover;display:block;border-radius:6px;background:#0d1328}
+@media (max-width:720px){#story-cg{bottom:calc(168px + env(safe-area-inset-bottom,0px));width:94vw;max-height:42vh}}
+@media (max-height:520px){#story-cg{bottom:calc(106px + env(safe-area-inset-bottom,0px));width:min(460px,76vw);max-height:calc(100vh - 122px)}}
+body.has-cg.choosing #story-cg{top:16px;bottom:auto;width:min(620px,78vw);max-height:44vh}
+body.has-cg.choosing #choices{top:auto;bottom:calc(178px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);gap:8px;width:min(620px,92vw)}
+body.has-cg.choosing #choices .btn{padding:10px 16px;font-size:clamp(15px,2.1vw,19px)}
+@media (max-width:720px){body.has-cg.choosing #story-cg{top:10px;width:90vw;max-height:32vh}body.has-cg.choosing #choices{bottom:calc(168px + env(safe-area-inset-bottom,0px));gap:6px}}
+@media (max-height:520px){body.has-cg.choosing #story-cg{top:6px;width:min(360px,60vw);max-height:36vh}body.has-cg.choosing #choices{bottom:calc(104px + env(safe-area-inset-bottom,0px));gap:5px}body.has-cg.choosing #choices .btn{padding:6px 12px;font-size:14px}}
+#cgmodal .frame{max-width:960px;width:min(960px,95vw);max-height:88vh;display:flex;flex-direction:column;gap:10px;padding:16px 18px}
+#cghead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#cghead h2{margin:0;font-size:20px;color:var(--gold)}
+#cggender{display:flex;gap:6px;align-items:center}
+#cggender .btn.on{background:linear-gradient(#ffdf6b,#d69a1c);color:#1a1204;border-color:#fff2b0}
+#cgtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;flex-shrink:0}
+#cgtabs .btn{font-size:13px;padding:5px 10px;white-space:nowrap}
+#cgtabs .btn.on{background:linear-gradient(#ffdf6b,#d69a1c);color:#1a1204;border-color:#fff2b0}
+#cgbody{overflow-y:auto;padding-right:4px;display:flex;flex-direction:column;gap:14px}
+.cgsec{font-size:14px;font-weight:900;color:#ffe28a;border-bottom:1px solid rgba(255,215,110,.3);padding-bottom:4px;margin-top:4px}
+.cggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.cgcard{background:rgba(8,14,32,.85);border:1px solid rgba(255,215,110,.35);border-radius:8px;overflow:hidden;cursor:pointer;transition:transform .15s ease,border-color .15s ease}
+.cgcard:hover{transform:translateY(-2px);border-color:var(--gold)}
+.cgcard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#0d1328}
+.cgmeta{padding:8px 10px;font-size:13px;line-height:1.45;color:#f4f7ff}
+.cgmeta b{color:#ffe28a;margin-right:6px;font-size:12px}
+#cgzoom{position:fixed;inset:0;z-index:120;background:rgba(4,8,20,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;cursor:pointer}
+#cgzoom.hide{display:none}
+#cgzoom img{max-width:min(1100px,95vw);max-height:76vh;border:2px solid var(--gold);border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.8)}
+#cgzoomcap{max-width:min(900px,92vw);color:#fff6dc;font-size:16px;text-align:center;line-height:1.5}
 /* dialogue */
-#dlg{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(940px,96vw);min-height:150px;display:flex;gap:14px;padding:14px 18px 14px 14px;cursor:pointer}
+#dlg{z-index:30;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(940px,96vw);min-height:150px;display:flex;gap:14px;padding:14px 18px 14px 14px;cursor:pointer}
 #por{flex:0 0 auto;width:118px;height:118px;border:2px solid var(--gold2);background:radial-gradient(#3b4d8f,#151d44);border-radius:4px;image-rendering:pixelated}
 #dlg.nar #por{display:none}
 #dlg.nar #txt{font-style:normal;color:#ffe9b8}
@@ -40,7 +72,7 @@ button{font-family:inherit}
 #name{display:inline-block;font-weight:900;font-size:clamp(14px,2vw,17px);color:var(--ink);background:linear-gradient(#ffe7a8,#e0b85a);padding:2px 12px;border-radius:3px;margin-bottom:8px;box-shadow:0 2px 0 #6b4f1c}
 #txt{font-size:clamp(17px,2.6vw,24px);font-weight:700;line-height:1.55;text-shadow:0 2px 0 #000;min-height:3em}
 #next{position:absolute;right:0;bottom:-4px;color:var(--gold);font-size:18px;animation:bob .8s infinite}
-#choices{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:12px;width:min(560px,92vw)}
+#choices{z-index:40;position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:12px;width:min(560px,92vw)}
 #choices .btn{text-align:left;font-size:clamp(16px,2.4vw,21px);padding:12px 18px}
 #choices .btn::before{content:"▶ ";color:var(--gold)}
 #choices .hint{font-size:15px;color:#ffe9b8;text-align:center;padding:8px}
@@ -170,7 +202,7 @@ body.cut #keyhint,body.touch #keyhint{display:none}
 @media (max-width:820px){#clubgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){#stats .bars{width:90px}#mini{width:108px;height:90px}#por{width:76px;height:76px}#dlg{min-height:118px;padding:10px}#badges canvas{width:26px;height:26px}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -180,7 +212,7 @@ body.cut #keyhint,body.touch #keyhint{display:none}
   <div id="hudmid"><div id="stats" class="frame"><div class="lv">Lv <b id="sLv">1</b><div id="sCls"></div></div><div class="bars"><div class="b hp"><i id="sHp"></i><span id="tHp"></span></div><div class="b mp"><i id="sMp"></i><span id="tMp"></span></div><div class="b xp"><i id="sXp"></i></div></div><div class="pw">⚔ 物攻 <b id="sAtk"></b><br>✨ 魔攻 <b id="sMag"></b></div></div>
     <div id="geartag" class="hide"></div><div id="raidhud" class="hide"></div><div id="ragev"></div><div id="barrow" class="hide">➤</div><div id="bossbar" class="hide"><div class="nm" id="bossname"></div><div class="bar"><i id="bossfill"></i></div></div></div>
   <div><div id="badges" class="frame"></div>
-    <div id="tools"><button class="btn" id="bMusic" title="音樂">🎵</button><button class="btn" id="bVoice" title="語音設定">🔊</button><button class="btn" id="bGfx" title="畫質">⚙️</button></div></div>
+    <div id="tools"><button class="btn" id="bGallery" title="十五章劇情圖鑑">📖</button><button class="btn" id="bMusic" title="音樂">🎵</button><button class="btn" id="bVoice" title="語音設定">🔊</button><button class="btn" id="bGfx" title="畫質">⚙️</button></div></div>
 </div>
 <div id="labels"></div><div id="dmg"></div>
 <div id="acts" class="hide"><button class="act mag" id="bMag">✨<small>魔攻</small></button><button class="act" id="bAtk">⚔<small>物攻</small></button></div>
@@ -188,6 +220,7 @@ body.cut #keyhint,body.touch #keyhint{display:none}
 <div id="keyhint" class="hide">方向鍵 移動　Z 物攻　X 魔攻　空白鍵 對話</div>
 <div id="fact" class="frame hide"></div>
 <div id="prompt" class="frame hide">💬 對話</div>
+<div id="story-cg" class="frame hide" aria-hidden="true"><img id="story-cg-img" alt="劇情插圖"></div>
 <div id="dlg" class="frame hide"><canvas id="por" width="48" height="48"></canvas><div id="dtext"><div id="name"></div><div id="txt"></div><div id="next" class="hide">▼</div></div></div>
 <div id="choices" class="hide"></div>
 
@@ -198,7 +231,7 @@ body.cut #keyhint,body.touch #keyhint{display:none}
     <button class="btn" data-g="b"><canvas width="72" height="96" id="pb"></canvas>我是男生</button>
     <button class="btn" data-g="g"><canvas width="72" height="96" id="pg"></canvas>我是女生</button>
   </div>
-  <button class="btn hide" id="bVoice2">🔊 語音設定</button>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn hide" id="bGallery2">📖 十五章劇情圖鑑</button><button class="btn hide" id="bVoice2">🔊 語音設定</button></div>
   <div id="navhint">⌨️ 方向鍵＋空白鍵 確定　🎮 搖桿 Y 確定</div>
 </div>
 
@@ -208,6 +241,19 @@ body.cut #keyhint,body.touch #keyhint{display:none}
   <div id="clubgrid"></div>
   <button class="btn" id="clubBack">← 重選男生／女生</button>
 </div>
+<div id="cgmodal" class="modal hide"><div class="frame">
+  <div id="cghead">
+    <h2>📖 十五章劇情插畫圖鑑</h2>
+    <div id="cggender">
+      <button class="btn" id="cgGenB">👦 男主角視角</button>
+      <button class="btn" id="cgGenG">👧 女主角視角</button>
+      <button class="btn" id="cgClose">關閉</button>
+    </div>
+  </div>
+  <div id="cgtabs"></div>
+  <div id="cgbody"></div>
+</div></div>
+<div id="cgzoom" class="hide"><img id="cgzoomimg" alt="劇情插圖放大檢視"><div id="cgzoomcap"></div></div>
 <div id="voice" class="modal hide"><div class="frame">
   <h2>🔊 語音設定</h2>
   <p>狀態：<span id="vstat">檢查中…</span></p>
@@ -2109,6 +2155,23 @@ class Actor {
     this.setFrame();
     const bob = this.float ? Math.sin(this.t * 3) * 0.12 + this.float : (this.moving && this.frame === 0 ? 0.03 : 0);
     this.mesh.position.y = bob + (this.talk || 0);
+    if (this.model3d) {
+      this.model3d.position.y = bob;
+      const targetY = this.dir === 'up' ? Math.PI : (this.dir === 'side' ? (this.flip ? -Math.PI / 2 : Math.PI / 2) : 0);
+      let diff = targetY - this.model3d.rotation.y;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      this.model3d.rotation.y += diff * Math.min(1, dt * 14);
+      if (this.mixer) {
+        const wantClip = this.moving ? 'Walk' : ((this.talk || 0) > 0.005 ? 'Talk' : 'Idle');
+        if (this.actions && this.actions[wantClip] && this.curAction !== wantClip) {
+          if (this.curAction && this.actions[this.curAction]) this.actions[this.curAction].fadeOut(0.18);
+          this.actions[wantClip].reset().fadeIn(0.18).play();
+          this.curAction = wantClip;
+        }
+        this.mixer.update(dt);
+      }
+    }
     this.shadow.material.opacity = this.float ? 0.18 : 0.35;
   }
   set visible(v) { this.root.visible = v; }
@@ -2116,7 +2179,51 @@ class Actor {
 function spiritAtlas(kind) { const A = cvs(96, 48), g = A.getContext('2d'); g.drawImage(refine2x(drawSpirit(kind, 0)), 0, 0); g.drawImage(refine2x(drawSpirit(kind, 1)), 48, 0); return A; }
 
 const actors = {};
-function makeHuman(id, x, z) { const P = PAL[id]; const a = new Actor(humanAtlas(P), { scale: P.adult ? 1.22 : 1 }); a.pos.set(x, 0, z); actors[id] = a; return a; }
+// ================= Blender 3D (.glb) 漸進載入管線 =================
+let MODELS_3D_MANIFEST = null;
+let _gltfLoaderPromise = null;
+const _modelsManifestReady = fetch('models/manifest.json').then(r => r.ok ? r.json() : null).catch(() => null).then(m => (MODELS_3D_MANIFEST = m));
+async function getGltfLoader() {
+  if (!_gltfLoaderPromise) {
+    _gltfLoaderPromise = (async () => {
+      const [{ GLTFLoader }, { DRACOLoader }] = await Promise.all([
+        import('three/addons/loaders/GLTFLoader.js'),
+        import('three/addons/loaders/DRACOLoader.js')
+      ]);
+      const draco = new DRACOLoader();
+      draco.setDecoderPath((MODELS_3D_MANIFEST && MODELS_3D_MANIFEST.dracoDecoderPath) || 'https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+      const loader = new GLTFLoader();
+      loader.setDRACOLoader(draco);
+      return loader;
+    })();
+  }
+  return _gltfLoaderPromise;
+}
+async function tryAttach3D(actor, id, kind = 'chars') {
+  await _modelsManifestReady;
+  const list = MODELS_3D_MANIFEST && MODELS_3D_MANIFEST[kind];
+  if (!Array.isArray(list) || !list.includes(id)) return;
+  try {
+    const loader = await getGltfLoader();
+    const gltf = await loader.loadAsync(`models/${kind}/${id}.glb`);
+    const root3d = gltf.scene;
+    root3d.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    actor.model3d = root3d;
+    actor.root.add(root3d);
+    actor.mesh.visible = false;
+    if (gltf.animations && gltf.animations.length) {
+      actor.mixer = new THREE.AnimationMixer(root3d);
+      actor.actions = {};
+      for (const clip of gltf.animations) actor.actions[clip.name] = actor.mixer.clipAction(clip);
+      const initClip = actor.actions.Idle ? 'Idle' : gltf.animations[0].name;
+      actor.actions[initClip].play();
+      actor.curAction = initClip;
+    }
+  } catch (err) {
+    console.warn(`[3D Model] 無法載入 models/${kind}/${id}.glb，改用 2D 精靈：`, err);
+  }
+}
+function makeHuman(id, x, z) { const P = PAL[id]; const a = new Actor(humanAtlas(P), { scale: P.adult ? 1.22 : 1 }); a.pos.set(x, 0, z); actors[id] = a; a.modelId = id; tryAttach3D(a, id, 'chars'); return a; }
 let player;
 const teacher = makeHuman('teacher', 13.5, 12.6);
 const EV = Object.fromEntries(EVENTS.map(e => [e.id, e]));
@@ -2555,7 +2662,152 @@ function tryAdvance() { if (canAdvance && advanceResolve) { const r = advanceRes
 $('#dlg').addEventListener('pointerdown', e => { e.stopPropagation(); ac(); if (!canAdvance) { skipType = true; } tryAdvance(); });
 let skipType = false;
 const speakerActor = r => ({ kai, yu, teacher, uncle, hao, yun, devil, angel, me_b: player, me_g: player }[r] || NPCA[r] || ACT[r]);
+// ================= 逐句劇情插圖系統（15 章完整索引・零 404・依玩家性別動態對應） =================
+const STORY_CG_INDEX = {"H-01":1,"H-02":1,"H-03":1,"H-04":2,"H-05":1,"H-a1":2,"H-a2":1,"H-b1":2,"H-b2":1,"H-c1":2,"H-c2":2,"H-c3":2,"H-end":2,"S-01":2,"S-02":1,"S-03":1,"S-04":2,"S-a1":2,"S-a2":2,"S-a3":2,"S-b1":1,"S-b2":1,"S-c1":2,"S-c2":2,"S-c3":2,"S-end":2,"X-01":1,"X-02":1,"X-03":1,"X-04":1,"X-05":2,"X-a1":1,"X-a2":1,"X-b1":2,"X-b2":1,"X-c1":2,"X-c2":2,"X-c3":2,"X-end":2,"e1-01":1,"e1-02":1,"e1-03":1,"e1-04":1,"e1-05":2,"e1-a1":2,"e1-a2":1,"e1-b1":2,"e1-b2":1,"e1-c1":2,"e1-c2":2,"e1-c3":2,"e1-c4":2,"e2-01":1,"e2-02":2,"e2-03":1,"e2-04":2,"e2-05":1,"e2-a1":2,"e2-a2":2,"e2-b1":2,"e2-b2":1,"e2-c1":2,"e2-c2":2,"e2-c3":2,"e2-c4":2,"e3-01":1,"e3-02":1,"e3-03":1,"e3-04":1,"e3-05":1,"e3-a1":2,"e3-a2":2,"e3-b1":2,"e3-b2":1,"e3-c1":2,"e3-c2":2,"e3-c3":2,"e3-c4":2,"e4-01":2,"e4-02":1,"e4-03":2,"e4-04":2,"e4-05":2,"e4-a1":2,"e4-a2":2,"e4-b1":2,"e4-b2":2,"e4-c1":2,"e4-c2":2,"e4-c3":2,"e4-c4":2,"e5-01":1,"e5-02":2,"e5-03":1,"e5-04":2,"e5-05":1,"e5-06":1,"e5-a1":1,"e5-a2":1,"e5-b1":2,"e5-b2":1,"e5-c1":2,"e5-c2":2,"e5-c3":2,"e5-c4":2,"e5-c5":2,"p1-01":1,"p1-02":1,"p1-03":1,"p1-04":1,"p1-05":1,"p1-06":1,"p1-a1":2,"p1-a2":1,"p1-b1":1,"p1-b2":1,"p1-c1":2,"p1-c2":2,"p1-c3":2,"p1-c4":2,"p2-01":1,"p2-02":1,"p2-03":1,"p2-04":2,"p2-05":1,"p2-06":2,"p2-07":2,"p2-a1":1,"p2-a2":1,"p2-b1":1,"p2-b2":1,"p2-c1":2,"p2-c2":2,"p2-c3":2,"p2-c4":2,"p3-01":1,"p3-02":1,"p3-03":1,"p3-04":2,"p3-05":2,"p3-06":1,"p3-a1":2,"p3-a2":1,"p3-b1":1,"p3-b2":1,"p3-c1":2,"p3-c2":2,"p3-c3":2,"p3-end":2,"r1-01":1,"r1-02":1,"r1-03":1,"r1-04":1,"r1-05":1,"r1-06":1,"r1-a1":1,"r1-a2":1,"r1-b1":1,"r1-b2":1,"r1-c1":2,"r1-c2":2,"r1-c3":2,"r1-c4":2,"r2-01":1,"r2-02":1,"r2-03":1,"r2-04":1,"r2-05":2,"r2-06":1,"r2-a1":1,"r2-a2":1,"r2-b1":1,"r2-b2":1,"r2-c1":2,"r2-c2":2,"r2-c3":2,"r2-c4":2,"r3-01":1,"r3-02":1,"r3-03":1,"r3-04":1,"r3-05":2,"r3-06":1,"r3-a1":2,"r3-a2":1,"r3-b1":2,"r3-b2":1,"r3-c1":2,"r3-c2":2,"r3-c3":2,"r3-end":2,"t1-01":2,"t1-02":2,"t1-03":2,"t1-04":2,"t1-05":2,"t1-a1":2,"t1-a2":2,"t1-b1":2,"t1-b2":2,"t1-c1":2,"t1-c2":2,"t1-c3":2,"t1-c4":2};
+const STORY_CG_CACHE = new Map();
+const STORY_CG_PRELOADED = new Set();
+let _storyCgReq = 0;
+function probeImage(url) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => resolve(url);
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
+function getIndexedStoryCG(lineId, gOverride) {
+  const mode = STORY_CG_INDEX[lineId];
+  if (!mode) return null;
+  const g = (gOverride || gender) === 'g' ? 'g' : 'b';
+  return mode === 2 ? `story_cg/${lineId}-${g}.jpg` : `story_cg/${lineId}.jpg`;
+}
+async function resolveStoryCG(lineId) {
+  const indexed = getIndexedStoryCG(lineId);
+  if (indexed) return indexed;
+  if (Object.keys(STORY_CG_INDEX).length > 0) return null;
+  const g = gender === 'g' ? 'g' : 'b';
+  const key = `${lineId}|${g}`;
+  if (STORY_CG_CACHE.has(key)) return STORY_CG_CACHE.get(key);
+  const candidates = [
+    `story_cg/${lineId}-${g}.jpg`,
+    `story_cg/${lineId}-${g}.webp`,
+    `story_cg/${lineId}.jpg`,
+    `story_cg/${lineId}.webp`
+  ];
+  for (const url of candidates) {
+    const hit = await probeImage(url);
+    if (hit) { STORY_CG_CACHE.set(key, hit); return hit; }
+  }
+  STORY_CG_CACHE.set(key, null);
+  return null;
+}
+function preloadStoryCG(ids) {
+  if (!Array.isArray(ids)) return;
+  for (const id of ids) {
+    const url = getIndexedStoryCG(id);
+    if (url && !STORY_CG_PRELOADED.has(url)) {
+      STORY_CG_PRELOADED.add(url);
+      const im = new Image();
+      im.src = url;
+    }
+  }
+}
+function hideStoryCG() {
+  _storyCgReq++;
+  const box = $('#story-cg');
+  if (box) { box.classList.add('hide'); box.setAttribute('aria-hidden', 'true'); }
+  document.body.classList.remove('has-cg');
+}
+async function showStoryCG(lineId, opts = {}) {
+  const box = $('#story-cg'), img = $('#story-cg-img');
+  if (!box || !img) return;
+  const req = ++_storyCgReq;
+  const url = await resolveStoryCG(lineId);
+  if (req !== _storyCgReq) return;
+  if (!url) {
+    if (opts.keepCg && !box.classList.contains('hide') && img.getAttribute('src')) return;
+    box.classList.add('hide');
+    box.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('has-cg');
+    return;
+  }
+  if (img.getAttribute('src') !== url) {
+    box.classList.add('loading');
+    img.onload = () => { if (req === _storyCgReq) box.classList.remove('loading'); };
+    img.onerror = () => { if (req === _storyCgReq) { box.classList.remove('loading'); box.classList.add('hide'); document.body.classList.remove('has-cg'); } };
+    img.src = url;
+    if (img.complete && img.naturalWidth > 0) box.classList.remove('loading');
+  } else {
+    box.classList.remove('loading');
+  }
+  box.classList.remove('hide');
+  box.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('has-cg');
+}
+// ================= 十五章劇情插畫圖鑑 =================
+let _cgGalIdx = 0, _cgGalGender = null;
+function renderStoryGallery() {
+  const tabs = $('#cgtabs'), body = $('#cgbody');
+  if (!tabs || !body || typeof EVENTS === 'undefined') return;
+  const g = _cgGalGender || (gender === 'g' ? 'g' : 'b');
+  $('#cgGenB').classList.toggle('on', g === 'b');
+  $('#cgGenG').classList.toggle('on', g === 'g');
+  tabs.innerHTML = '';
+  EVENTS.forEach((ev, idx) => {
+    const b = document.createElement('button');
+    b.className = 'btn' + (idx === _cgGalIdx ? ' on' : '');
+    b.textContent = `第${idx + 1}章 ${ev.title}`;
+    b.onclick = () => { _cgGalIdx = idx; renderStoryGallery(); };
+    tabs.appendChild(b);
+  });
+  const ev = EVENTS[_cgGalIdx];
+  body.innerHTML = '';
+  const groups = [
+    { label: `開場情境（${ev.title}）`, ids: ev.intro || [] },
+    ...(ev.options || []).map((op, oi) => ({
+      label: `${op.ok ? '✅ 正確行動' : `⚠️ 選項 ${oi + 1}`}：${op.t}`,
+      ids: op.lines || []
+    }))
+  ];
+  for (const grp of groups) {
+    const h = document.createElement('div');
+    h.className = 'cgsec';
+    h.textContent = grp.label;
+    body.appendChild(h);
+    const grid = document.createElement('div');
+    grid.className = 'cggrid';
+    for (const id of grp.ids) {
+      const url = getIndexedStoryCG(id, g);
+      if (!url) continue;
+      const L = LINE[id] || { role: 'nar', text: '' };
+      const rKey = L.role === 'me' ? (g === 'g' ? 'me_g' : 'me_b') : L.role;
+      const spk = rKey === 'nar' ? '旁白' : (ROLE[rKey] ? ROLE[rKey].name.replace(/\(.*\)/, '') : rKey);
+      const card = document.createElement('div');
+      card.className = 'cgcard';
+      card.innerHTML = `<img loading="lazy" src="${url}" alt="${id}"><div class="cgmeta"><b>${id} · ${spk}</b>${L.text}</div>`;
+      card.onclick = () => {
+        $('#cgzoomimg').src = url;
+        $('#cgzoomcap').textContent = `【${ev.title}｜${id}】${spk}：「${L.text}」`;
+        $('#cgzoom').classList.remove('hide');
+      };
+      grid.appendChild(card);
+    }
+    body.appendChild(grid);
+  }
+}
+function openStoryGallery() {
+  _cgGalGender = gender === 'g' ? 'g' : 'b';
+  renderStoryGallery();
+  $('#cgmodal').classList.remove('hide');
+}
+$('#bGallery').onclick = openStoryGallery;
+$('#bGallery2').onclick = openStoryGallery;
+$('#cgClose').onclick = () => $('#cgmodal').classList.add('hide');
+$('#cgGenB').onclick = () => { _cgGalGender = 'b'; renderStoryGallery(); };
+$('#cgGenG').onclick = () => { _cgGalGender = 'g'; renderStoryGallery(); };
+$('#cgzoom').onclick = () => $('#cgzoom').classList.add('hide');
 async function say(id, opts = {}) {
+  showStoryCG(opts.cg || id, opts);
   const L = LINE[id]; const role = L.role === 'me' ? meRole() : L.role; const R = ROLE[role];
   const dlg = $('#dlg'); dlg.classList.remove('hide'); dlg.classList.toggle('nar', role === 'nar');
   $('#name').textContent = role === 'nar' ? '旁白' : R.name.replace(/\(.*\)/, ''); $('#name').style.display = role === 'nar' ? 'none' : '';
@@ -2584,12 +2836,13 @@ async function say(id, opts = {}) {
   await new Promise(r => advanceResolve = r);
   canAdvance = false; duck(false);
 }
-function hideDlg() { $('#dlg').classList.add('hide'); stopVoice(); }
+function hideDlg() { $('#dlg').classList.add('hide'); hideStoryCG(); stopVoice(); }
 function choose(opts, hint, keep) {
   return new Promise(res => {
     const box = $('#choices'); box.innerHTML = ''; box.classList.remove('hide');
+    document.body.classList.add('choosing');
     const order = keep ? opts.map((o, i) => i) : opts.map((o, i) => i).sort(() => Math.random() - 0.5);
-    for (const i of order) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = opts[i]; b.onpointerdown = e => { e.stopPropagation(); ac(); SFX.sel(); box.classList.add('hide'); res(i); }; box.appendChild(b); }
+    for (const i of order) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = opts[i]; b.onpointerdown = e => { e.stopPropagation(); ac(); SFX.sel(); box.classList.add('hide'); document.body.classList.remove('choosing'); res(i); }; box.appendChild(b); }
     if (hint) { const h = document.createElement('div'); h.className = 'hint frame'; h.textContent = '💡 ' + hint; box.appendChild(h); }
   });
 }
@@ -2784,7 +3037,7 @@ function placePrompt() {
   p.style.left = ((_pv.x + 1) / 2 * innerWidth) + 'px'; p.style.top = ((1 - _pv.y) / 2 * innerHeight) + 'px'; p.classList.remove('hide');
   const ev = nearEvent.ev;
   const key = inputMode === 'pad' ? '［Y］' : inputMode === 'key' || !document.body.classList.contains('touch') ? '［空白鍵］' : '';   // 依輸入方式顯示要按哪個鍵
-  const pt = key + (ev.talk ? '💬 和' + ROLE[ev.talk.id].name.replace(/\(.*\)/, '') + '說話' : ev === 'teacher' ? '💬 和老師說話' : ev.special === 'raid' ? `⚔ 反毒大決戰（多人連線，Lv${RAID_REQ}）` :  P.lv < ev.req ? `🔒 需要 Lv ${ev.req}` : prog[ev.id] === 'fight' ? '⚔ 挑戰魔王' : '❗ 查看');
+  const pt = key + (ev.talk ? '💬 和' + ROLE[ev.talk.id].name.replace(/\(.*\)/, '') + '說話' : ev === 'teacher' ? '💬 和老師說話' : ev.special === 'raid' ? `⚔ 反毒大決戰（多人連線，Lv${RAID_REQ}）` :  P.lv < ev.req ? `🔒 需要 Lv ${ev.req}` : prog[ev.id] === 'fight' ? '❗ 劇情問答・挑戰魔王' : '❗ 劇情問答');
   if (p.textContent !== pt) p.textContent = pt;
 }
 
@@ -4328,7 +4581,7 @@ async function rewindFx() {
   await say('rw-02', { noWait: true }); await sleep(800);
   await tweenU('danger', 0, 300); await tweenU('rewind', 0, 700); $('#rw').classList.add('hide');
 }
-async function runLines(ids, around) { for (const id of ids) { await spiritsFor(id, around); await say(id); } }
+async function runLines(ids, around) { preloadStoryCG(ids); for (const id of ids) { await spiritsFor(id, around); await say(id); } }
 function setupScene(ev, t) {
   const npc = ev.room ? ACT[ev.npc] : { e1: uncle, e2: hao, e3: yun, e4: null, e5: kai, t1: xiang, s1: SHOP.hu, h1: ACT.cheng, x1: ACT.ling, r3: ACT.xinyu, p3: ACT.qiang }[ev.id];
   const focusObj = npc || { pos: new THREE.Vector3(ev.pos[0], 0, ev.pos[1]) };
@@ -4360,23 +4613,25 @@ async function startEvent(t) {
   let { npc, item } = setupScene(ev, t);
   if (ev.room) { snapCam(); await sleep(200); await fadeTo(0); if (P.cls === ev.club) toast(`${CL().icon} 這裡是你的社團！完成後會得到更多經驗值`, 3000); }
   const okOp = ev.options.find(o => o.ok);
+  const lastIntroId = (ev.intro && ev.intro.length) ? ev.intro[ev.intro.length - 1] : null;
+  const lastOkId = (okOp && okOp.lines && okOp.lines.length) ? okOp.lines[okOp.lines.length - 1] : lastIntroId;
+  preloadStoryCG([...(ev.intro || []), ...(ev.options || []).flatMap(o => o.lines || [])]);
   await sleep(700);
-  if (prog[ev.id] !== 'fight') {
-    await chapter(CHAPTERS[ev.id], ev.title);
-    await runLines(ev.intro, player);
-    for (;;) {
-      await say('ask', { noWait: true });
-      const i = await choose(ev.options.map(o => o.t));
-      const op = ev.options[i];
-      if (op.ok) { SFX.ok(); burst(player.pos.x, 1.2, player.pos.z, ['#ffe28a', '#ffffff', '#8fffc0'], 60, 2.4, 1.2, -1); await runLines(op.lines.slice(0, 1), player); break; }
-      SFX.bad(); tweenU('danger', 1, 900); player.dizzy = true;
-      await runLines(op.lines, player); player.dizzy = false;
-      await say('rw-01'); await rewindFx(); await say('rw-03');
-    }
-    prog[ev.id] = 'fight'; save();
+  // 每一關卡打魔王前，皆進入含劇情插圖的情境問答
+  await chapter(CHAPTERS[ev.id], ev.title);
+  await runLines(ev.intro, player);
+  for (;;) {
+    await say('ask', { noWait: true, cg: lastIntroId, keepCg: true });
+    const i = await choose(ev.options.map(o => o.t));
+    const op = ev.options[i];
+    if (op.ok) { SFX.ok(); burst(player.pos.x, 1.2, player.pos.z, ['#ffe28a', '#ffffff', '#8fffc0'], 60, 2.4, 1.2, -1); await runLines(op.lines.slice(0, 1), player); break; }
+    SFX.bad(); tweenU('danger', 1, 900); player.dizzy = true;
+    await runLines(op.lines, player); player.dizzy = false;
+    await say('rw-01', { keepCg: true }); await rewindFx(); await say('rw-03', { cg: lastIntroId, keepCg: true });
   }
+  prog[ev.id] = 'fight'; save();
   // 魔王戰
-  showSpirits(true, player); await say(ev.id + '-boss'); hideDlg(); showSpirits(false);
+  showSpirits(true, player); await say(ev.id + '-boss', { keepCg: true }); hideDlg(); showSpirits(false);
   item.visible = false; camExplore();
   const win = await bossBattle(ev);
   if (!win) {
@@ -4389,10 +4644,10 @@ async function startEvent(t) {
   showSpirits(true, player); await say(ev.id + '-down'); await say('shard'); await say('bt-win');
   await runLines(okOp.lines.slice(1), player);
   for (const qz of ev.quizzes) for (;;) {
-    await say(qz.q, { noWait: true });
+    await say(qz.q, { noWait: true, cg: lastOkId, keepCg: true });
     const i = await choose(qz.opts);
-    if (i === qz.ans) { SFX.ok(); await say(qz.ok); break; }
-    SFX.bad(); await say('qz-no', { noWait: true }); await choose(['我再想一想'], qz.hint);
+    if (i === qz.ans) { SFX.ok(); await say(qz.ok, { keepCg: true }); break; }
+    SFX.bad(); await say('qz-no', { noWait: true, keepCg: true }); await choose(['我再想一想'], qz.hint);
   }
   hideDlg(); showSpirits(false);
   if (ev.id === 'e4') { item.visible = true; item.position.set(24.5, 0.62, 24.1); item.rotation.x = -1.1; }
@@ -4715,7 +4970,7 @@ function safeLoop(now) { requestAnimationFrame(safeLoop);
   if (now && now - lastF < 13) return; lastF = now || 0;   // 最多每秒 60 幀：120Hz 螢幕（iPad Pro）不用多算一倍
   try { loop(); } catch (err) { if (loopErrN++ < 5) console.error('[loop]', err); } }
 (document.fonts ? Promise.race([document.fonts.ready, sleep(2500)]) : sleep(10)).then(() => {
-  $('#loadmsg').textContent = P.lv > 1 ? `上次玩到 Lv ${P.lv}，選擇角色繼續冒險！` : '選擇你的角色，開始冒險！'; $('#pick').classList.remove('hide'); $('#bVoice2').classList.remove('hide');
+  $('#loadmsg').textContent = P.lv > 1 ? `上次玩到 Lv ${P.lv}，選擇角色繼續冒險！` : '選擇你的角色，開始冒險！'; $('#pick').classList.remove('hide'); $('#bVoice2').classList.remove('hide'); $('#bGallery2').classList.remove('hide');
 });
 loadVoice();
 gfxApply(GFX.tier, true);

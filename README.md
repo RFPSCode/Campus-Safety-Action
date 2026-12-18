@@ -14,6 +14,8 @@
 - `index.html`：遊戲本體（已打包好的單一網頁，three.js 從 CDN 載入）
 - `teacher.html`：教師控制台，用於多人團戰，使用方式見 `反毒大決戰_教師使用說明.txt`
 - `music/`：背景音樂
+- `story_cg/`：劇情插圖（CG）
+- `models/`：Blender 匯出的 3D 模型（.glb）放置處，說明見 `models/README.txt`
 - `voice/`：放語音工作室匯出的 `all.txt`、`map.txt`（沒有放時會用瀏覽器的電腦語音）
 
 把整個資料夾放到任何網頁伺服器（例如 GitHub Pages，從 main 分支根目錄發布）即可。直接用 `file://` 開啟時，音樂與語音檔可能因瀏覽器安全限制無法載入。

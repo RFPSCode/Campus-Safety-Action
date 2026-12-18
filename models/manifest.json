@@ -1,0 +1,6 @@
+{
+  "_comment": "將 Blender 匯出的 .glb 放入 models/chars/{id}.glb 或 models/bosses/{kind}.glb，並將對應 ID 加入下方陣列即可自動啟用 3D 模型。",
+  "dracoDecoderPath": "https://www.gstatic.com/draco/versioned/decoders/1.5.7/",
+  "chars": [],
+  "bosses": []
+}

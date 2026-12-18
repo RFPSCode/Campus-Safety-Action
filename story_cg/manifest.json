@@ -1,0 +1,2527 @@
+{
+  "totalChapters": 15,
+  "totalLines": 204,
+  "chapters": [
+    {
+      "id": "e1",
+      "chapter": "第一章　反毒",
+      "tag": "反毒",
+      "title": "校門口的神祕糖果",
+      "npc": "uncle",
+      "boss": "candy",
+      "lineCount": 13,
+      "lines": [
+        {
+          "id": "e1-01",
+          "section": "intro",
+          "optionText": null,
+          "role": "nar",
+          "text": "校門口有一位不認識的叔叔，手上拿著一包包彩色的糖果。",
+          "needsGenderVariant": false,
+          "files": [
+            "e1-01.jpg"
+          ]
+        },
+        {
+          "id": "e1-02",
+          "section": "intro",
+          "optionText": null,
+          "role": "uncle",
+          "text": "小朋友，這是國外最新的跳跳糖，吃了會很開心喔！",
+          "needsGenderVariant": false,
+          "files": [
+            "e1-02.jpg"
+          ]
+        },
+        {
+          "id": "e1-03",
+          "section": "intro",
+          "optionText": null,
+          "role": "uncle",
+          "text": "今天免費送你。不過不要跟爸爸媽媽說，這是我們的小祕密。",
+          "needsGenderVariant": false,
+          "files": [
+            "e1-03.jpg"
+          ]
+        },
+        {
+          "id": "e1-04",
+          "section": "intro",
+          "optionText": null,
+          "role": "devil",
+          "text": "免費的耶！包裝這麼可愛，吃一顆又不會怎樣。",
+          "needsGenderVariant": false,
+          "files": [
+            "e1-04.jpg"
+          ]
+        },
+        {
+          "id": "e1-05",
+          "section": "intro",
+          "optionText": null,
+          "role": "angel",
+          "text": "等一下！不認識的人給的東西，還要你保密，這很可疑。",
+          "needsGenderVariant": true,
+          "files": [
+            "e1-05-b.jpg",
+            "e1-05-g.jpg"
+          ]
+        },
+        {
+          "id": "e1-a1",
+          "section": "opt_wrong_1",
+          "optionText": "收下來，吃一顆試試看",
+          "role": "nar",
+          "text": "你吃下了糖果，沒多久就頭暈、心跳變得好快，站都站不穩……",
+          "needsGenderVariant": true,
+          "files": [
+            "e1-a1-b.jpg",
+            "e1-a1-g.jpg"
+          ]
+        },
+        {
+          "id": "e1-a2",
+          "section": "opt_wrong_1",
+          "optionText": "收下來，吃一顆試試看",
+          "role": "nar",
+          "text": "原來那不是糖果，是偽裝成糖果的毒品！",
+          "needsGenderVariant": false,
+          "files": [
+            "e1-a2.jpg"
+          ]
+        },
+        {
+          "id": "e1-b1",
+          "section": "opt_wrong_2",
+          "optionText": "先收下，帶回家再吃",
+          "role": "nar",
+          "text": "你把糖果帶回家，結果弟弟以為是零食，拿去吃了……",
+          "needsGenderVariant": true,
+          "files": [
+            "e1-b1-b.jpg",
+            "e1-b1-g.jpg"
+          ]
+        },
+        {
+          "id": "e1-b2",
+          "section": "opt_wrong_2",
+          "optionText": "先收下，帶回家再吃",
+          "role": "nar",
+          "text": "弟弟肚子痛又想吐，被緊急送到了醫院。",
+          "needsGenderVariant": false,
+          "files": [
+            "e1-b2.jpg"
+          ]
+        },
+        {
+          "id": "e1-c1",
+          "section": "opt_ok",
+          "optionText": "說不要，馬上離開，告訴老師",
+          "role": "me",
+          "text": "不用了，謝謝！我不拿不認識的人給的東西。",
+          "needsGenderVariant": true,
+          "files": [
+            "e1-c1-b.jpg",
+            "e1-c1-g.jpg"
+          ]
+        },
+        {
+          "id": "e1-c2",
+          "section": "opt_ok",
+          "optionText": "說不要，馬上離開，告訴老師",
+          "role": "nar",
+          "text": "你快步走進校園，把這件事告訴了警衛伯伯和老師。",
+          "needsGenderVariant": true,
+          "files": [
+            "e1-c2-b.jpg",
+            "e1-c2-g.jpg"
+          ]
+        },
+        {
+          "id": "e1-c3",
+          "section": "opt_ok",
+          "optionText": "說不要，馬上離開，告訴老師",
+          "role": "teacher",
+          "text": "做得好！你用了堅定拒絕，再馬上離開現場。",
+          "needsGenderVariant": true,
+          "files": [
+            "e1-c3-b.jpg",
+            "e1-c3-g.jpg"
+          ]
+        },
+        {
+          "id": "e1-c4",
+          "section": "opt_ok",
+          "optionText": "說不要，馬上離開，告訴老師",
+          "role": "teacher",
+          "text": "毒品常常偽裝成糖果、果凍、跳跳糖。來路不明的東西，絕對不要吃。",
+          "needsGenderVariant": true,
+          "files": [
+            "e1-c4-b.jpg",
+            "e1-c4-g.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "chapter": "第二章　關係霸凌",
+      "tag": "關係霸凌",
+      "title": "合唱團的隱形人",
+      "npc": "tingting",
+      "boss": "shadow",
+      "lineCount": 14,
+      "lines": [
+        {
+          "id": "r1-01",
+          "section": "intro",
+          "optionText": null,
+          "role": "nar",
+          "text": "音樂教室裡，合唱團正在練唱。新加入的小晴，已經好幾個星期都一個人站在角落。",
+          "needsGenderVariant": false,
+          "files": [
+            "r1-01.jpg"
+          ]
+        },
+        {
+          "id": "r1-02",
+          "section": "intro",
+          "optionText": null,
+          "role": "tingting",
+          "text": "大家照舊喔，不要跟小晴說話，練唱也不要讓她站進隊形。",
+          "needsGenderVariant": false,
+          "files": [
+            "r1-02.jpg"
+          ]
+        },
+        {
+          "id": "r1-03",
+          "section": "intro",
+          "optionText": null,
+          "role": "tingting",
+          "text": "我還開了新的群組，沒有她喔！她唱得那麼難聽，誰要跟她一組？",
+          "needsGenderVariant": false,
+          "files": [
+            "r1-03.jpg"
+          ]
+        },
+        {
+          "id": "r1-04",
+          "section": "intro",
+          "optionText": null,
+          "role": "qing",
+          "text": "我只是想跟大家一起唱歌……",
+          "needsGenderVariant": false,
+          "files": [
+            "r1-04.jpg"
+          ]
+        },
+        {
+          "id": "r1-05",
+          "section": "intro",
+          "optionText": null,
+          "role": "devil",
+          "text": "大家都不理她，你也別理，不然你也會被排擠！",
+          "needsGenderVariant": false,
+          "files": [
+            "r1-05.jpg"
+          ]
+        },
+        {
+          "id": "r1-06",
+          "section": "intro",
+          "optionText": null,
+          "role": "angel",
+          "text": "好幾個人一起、一次又一次地排擠同一個人，這就是關係霸凌。",
+          "needsGenderVariant": false,
+          "files": [
+            "r1-06.jpg"
+          ]
+        },
+        {
+          "id": "r1-a1",
+          "section": "opt_wrong_1",
+          "optionText": "跟大家一樣，不理小晴",
+          "role": "nar",
+          "text": "小晴每天都一個人練習，沒有人跟她說一句話。",
+          "needsGenderVariant": false,
+          "files": [
+            "r1-a1.jpg"
+          ]
+        },
+        {
+          "id": "r1-a2",
+          "section": "opt_wrong_1",
+          "optionText": "跟大家一樣，不理小晴",
+          "role": "nar",
+          "text": "後來，她再也不來合唱團了，也不敢在大家面前唱歌……",
+          "needsGenderVariant": false,
+          "files": [
+            "r1-a2.jpg"
+          ]
+        },
+        {
+          "id": "r1-b1",
+          "section": "opt_wrong_2",
+          "optionText": "在新群組裡一起說小晴的壞話",
+          "role": "nar",
+          "text": "群組裡的壞話越傳越多，連別班的同學都知道了。",
+          "needsGenderVariant": false,
+          "files": [
+            "r1-b1.jpg"
+          ]
+        },
+        {
+          "id": "r1-b2",
+          "section": "opt_wrong_2",
+          "optionText": "在新群組裡一起說小晴的壞話",
+          "role": "nar",
+          "text": "小晴看到那些訊息，躲在廁所裡偷偷地哭……",
+          "needsGenderVariant": false,
+          "files": [
+            "r1-b2.jpg"
+          ]
+        },
+        {
+          "id": "r1-c1",
+          "section": "opt_ok",
+          "optionText": "邀請小晴站到自己旁邊，並告訴指導老師",
+          "role": "me",
+          "text": "小晴，來站我旁邊！合唱團就是要大家一起唱，才會好聽。",
+          "needsGenderVariant": true,
+          "files": [
+            "r1-c1-b.jpg",
+            "r1-c1-g.jpg"
+          ]
+        },
+        {
+          "id": "r1-c2",
+          "section": "opt_ok",
+          "optionText": "邀請小晴站到自己旁邊，並告訴指導老師",
+          "role": "tingting",
+          "text": "對不起……我只是怕新同學搶走大家，我不該叫大家不理你。",
+          "needsGenderVariant": true,
+          "files": [
+            "r1-c2-b.jpg",
+            "r1-c2-g.jpg"
+          ]
+        },
+        {
+          "id": "r1-c3",
+          "section": "opt_ok",
+          "optionText": "邀請小晴站到自己旁邊，並告訴指導老師",
+          "role": "qing",
+          "text": "謝謝你邀請我！我們一起把歌唱好吧！",
+          "needsGenderVariant": true,
+          "files": [
+            "r1-c3-b.jpg",
+            "r1-c3-g.jpg"
+          ]
+        },
+        {
+          "id": "r1-c4",
+          "section": "opt_ok",
+          "optionText": "邀請小晴站到自己旁邊，並告訴指導老師",
+          "role": "teacher",
+          "text": "做得好！不跟著排擠、主動邀請，就能讓被孤立的同學不再孤單。",
+          "needsGenderVariant": true,
+          "files": [
+            "r1-c4-b.jpg",
+            "r1-c4-g.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p1",
+      "chapter": "第三章　暴力行為",
+      "tag": "暴力行為",
+      "title": "籃球場上的衝動",
+      "npc": "dawei",
+      "boss": "fist",
+      "lineCount": 14,
+      "lines": [
+        {
+          "id": "p1-01",
+          "section": "intro",
+          "optionText": null,
+          "role": "nar",
+          "text": "體育館裡，籃球隊正在打練習賽。大偉那一隊一直輸球，他越來越生氣。",
+          "needsGenderVariant": false,
+          "files": [
+            "p1-01.jpg"
+          ]
+        },
+        {
+          "id": "p1-02",
+          "section": "intro",
+          "optionText": null,
+          "role": "dawei",
+          "text": "都是你一直搶不到球！讓開啦！",
+          "needsGenderVariant": false,
+          "files": [
+            "p1-02.jpg"
+          ]
+        },
+        {
+          "id": "p1-03",
+          "section": "intro",
+          "optionText": null,
+          "role": "nar",
+          "text": "大偉一時衝動，用力把阿哲推倒，還把球往他身上丟。",
+          "needsGenderVariant": false,
+          "files": [
+            "p1-03.jpg"
+          ]
+        },
+        {
+          "id": "p1-04",
+          "section": "intro",
+          "optionText": null,
+          "role": "azhe",
+          "text": "好痛……你為什麼要推我……",
+          "needsGenderVariant": false,
+          "files": [
+            "p1-04.jpg"
+          ]
+        },
+        {
+          "id": "p1-05",
+          "section": "intro",
+          "optionText": null,
+          "role": "devil",
+          "text": "他推人，你就推回去！打回去才不會被看不起！",
+          "needsGenderVariant": false,
+          "files": [
+            "p1-05.jpg"
+          ]
+        },
+        {
+          "id": "p1-06",
+          "section": "intro",
+          "optionText": null,
+          "role": "angel",
+          "text": "不管是不是第一次，故意推人、丟東西傷人，都是暴力行為。用暴力回擊，只會讓更多人受傷。",
+          "needsGenderVariant": false,
+          "files": [
+            "p1-06.jpg"
+          ]
+        },
+        {
+          "id": "p1-a1",
+          "section": "opt_wrong_1",
+          "optionText": "衝上去推回去，跟大偉打一架",
+          "role": "nar",
+          "text": "你們扭打成一團，你和阿哲都受傷了。",
+          "needsGenderVariant": true,
+          "files": [
+            "p1-a1-b.jpg",
+            "p1-a1-g.jpg"
+          ]
+        },
+        {
+          "id": "p1-a2",
+          "section": "opt_wrong_1",
+          "optionText": "衝上去推回去，跟大偉打一架",
+          "role": "nar",
+          "text": "教練趕來的時候，三個人都受傷，被送進了健康中心……",
+          "needsGenderVariant": false,
+          "files": [
+            "p1-a2.jpg"
+          ]
+        },
+        {
+          "id": "p1-b1",
+          "section": "opt_wrong_2",
+          "optionText": "怕被打，假裝沒看到繼續練球",
+          "role": "nar",
+          "text": "沒有人阻止，大偉又推了阿哲一把，阿哲撞到籃球架，手腕受了傷。",
+          "needsGenderVariant": false,
+          "files": [
+            "p1-b1.jpg"
+          ]
+        },
+        {
+          "id": "p1-b2",
+          "section": "opt_wrong_2",
+          "optionText": "怕被打，假裝沒看到繼續練球",
+          "role": "nar",
+          "text": "阿哲包著繃帶，再也不敢來練球了……",
+          "needsGenderVariant": false,
+          "files": [
+            "p1-b2.jpg"
+          ]
+        },
+        {
+          "id": "p1-c1",
+          "section": "opt_ok",
+          "optionText": "大聲說停，扶起阿哲，馬上告訴教練",
+          "role": "me",
+          "text": "大偉，停下來！推人會讓人受傷。阿哲，我扶你去找教練！",
+          "needsGenderVariant": true,
+          "files": [
+            "p1-c1-b.jpg",
+            "p1-c1-g.jpg"
+          ]
+        },
+        {
+          "id": "p1-c2",
+          "section": "opt_ok",
+          "optionText": "大聲說停，扶起阿哲，馬上告訴教練",
+          "role": "dawei",
+          "text": "對不起……我輸球太生氣了，不該把氣出在你身上。",
+          "needsGenderVariant": true,
+          "files": [
+            "p1-c2-b.jpg",
+            "p1-c2-g.jpg"
+          ]
+        },
+        {
+          "id": "p1-c3",
+          "section": "opt_ok",
+          "optionText": "大聲說停，扶起阿哲，馬上告訴教練",
+          "role": "azhe",
+          "text": "謝謝你幫我！我還想繼續打籃球。",
+          "needsGenderVariant": true,
+          "files": [
+            "p1-c3-b.jpg",
+            "p1-c3-g.jpg"
+          ]
+        },
+        {
+          "id": "p1-c4",
+          "section": "opt_ok",
+          "optionText": "大聲說停，扶起阿哲，馬上告訴教練",
+          "role": "teacher",
+          "text": "做得好！不以暴制暴，大聲說停、離開危險、告訴大人；有人受傷，要先送健康中心。",
+          "needsGenderVariant": true,
+          "files": [
+            "p1-c4-b.jpg",
+            "p1-c4-g.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "chapter": "第四章　反毒",
+      "tag": "反毒",
+      "title": "福利社旁的咖啡包",
+      "npc": "yun",
+      "boss": "coffee",
+      "lineCount": 13,
+      "lines": [
+        {
+          "id": "e3-01",
+          "section": "intro",
+          "optionText": null,
+          "role": "nar",
+          "text": "福利社旁邊，同班的小芸拿著一包包裝很漂亮的咖啡包。",
+          "needsGenderVariant": false,
+          "files": [
+            "e3-01.jpg"
+          ]
+        },
+        {
+          "id": "e3-02",
+          "section": "intro",
+          "optionText": null,
+          "role": "yun",
+          "text": "這是我在路上撿到的咖啡包，聽說喝了考試會變聰明！",
+          "needsGenderVariant": false,
+          "files": [
+            "e3-02.jpg"
+          ]
+        },
+        {
+          "id": "e3-03",
+          "section": "intro",
+          "optionText": null,
+          "role": "yun",
+          "text": "我們一人一包，一起喝好不好？",
+          "needsGenderVariant": false,
+          "files": [
+            "e3-03.jpg"
+          ]
+        },
+        {
+          "id": "e3-04",
+          "section": "intro",
+          "optionText": null,
+          "role": "devil",
+          "text": "考一百分耶！包裝這麼漂亮，一定是好東西。",
+          "needsGenderVariant": false,
+          "files": [
+            "e3-04.jpg"
+          ]
+        },
+        {
+          "id": "e3-05",
+          "section": "intro",
+          "optionText": null,
+          "role": "angel",
+          "text": "小心！毒品常常偽裝成漂亮的咖啡包、奶茶包。",
+          "needsGenderVariant": false,
+          "files": [
+            "e3-05.jpg"
+          ]
+        },
+        {
+          "id": "e3-a1",
+          "section": "opt_wrong_1",
+          "optionText": "好啊，一起喝喝看",
+          "role": "nar",
+          "text": "你們喝下咖啡包，突然覺得天旋地轉，心臟跳得好快好快。",
+          "needsGenderVariant": true,
+          "files": [
+            "e3-a1-b.jpg",
+            "e3-a1-g.jpg"
+          ]
+        },
+        {
+          "id": "e3-a2",
+          "section": "opt_wrong_1",
+          "optionText": "好啊，一起喝喝看",
+          "role": "nar",
+          "text": "救護車的聲音響起，你們被送進了醫院……",
+          "needsGenderVariant": true,
+          "files": [
+            "e3-a2-b.jpg",
+            "e3-a2-g.jpg"
+          ]
+        },
+        {
+          "id": "e3-b1",
+          "section": "opt_wrong_2",
+          "optionText": "我不喝，但你自己喝沒關係",
+          "role": "nar",
+          "text": "你走開了，小芸一個人把咖啡包喝了下去。",
+          "needsGenderVariant": true,
+          "files": [
+            "e3-b1-b.jpg",
+            "e3-b1-g.jpg"
+          ]
+        },
+        {
+          "id": "e3-b2",
+          "section": "opt_wrong_2",
+          "optionText": "我不喝，但你自己喝沒關係",
+          "role": "nar",
+          "text": "沒多久，小芸就昏倒在福利社門口……",
+          "needsGenderVariant": false,
+          "files": [
+            "e3-b2.jpg"
+          ]
+        },
+        {
+          "id": "e3-c1",
+          "section": "opt_ok",
+          "optionText": "不喝，也阻止小芸，一起交給老師",
+          "role": "me",
+          "text": "小芸不要喝！來路不明的東西可能有毒，我們一起交給老師。",
+          "needsGenderVariant": true,
+          "files": [
+            "e3-c1-b.jpg",
+            "e3-c1-g.jpg"
+          ]
+        },
+        {
+          "id": "e3-c2",
+          "section": "opt_ok",
+          "optionText": "不喝，也阻止小芸，一起交給老師",
+          "role": "yun",
+          "text": "好險有你提醒我，我們現在就去！",
+          "needsGenderVariant": true,
+          "files": [
+            "e3-c2-b.jpg",
+            "e3-c2-g.jpg"
+          ]
+        },
+        {
+          "id": "e3-c3",
+          "section": "opt_ok",
+          "optionText": "不喝，也阻止小芸，一起交給老師",
+          "role": "teacher",
+          "text": "你們做得很對！遇到危險，就要找大人幫忙。",
+          "needsGenderVariant": true,
+          "files": [
+            "e3-c3-b.jpg",
+            "e3-c3-g.jpg"
+          ]
+        },
+        {
+          "id": "e3-c4",
+          "section": "opt_ok",
+          "optionText": "不喝，也阻止小芸，一起交給老師",
+          "role": "teacher",
+          "text": "撿到或別人給的不明包裝，不要打開、不要吃，交給大人處理。",
+          "needsGenderVariant": true,
+          "files": [
+            "e3-c4-b.jpg",
+            "e3-c4-g.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "t1",
+      "chapter": "第五章　交通安全",
+      "tag": "交通安全",
+      "title": "滾到馬路上的球",
+      "npc": null,
+      "boss": "signal",
+      "lineCount": 13,
+      "lines": [
+        {
+          "id": "t1-01",
+          "section": "intro",
+          "optionText": null,
+          "role": "nar",
+          "text": "放學時間，你和三年級的阿翔一起走出校門，阿翔一邊走一邊拍著球。",
+          "needsGenderVariant": true,
+          "files": [
+            "t1-01-b.jpg",
+            "t1-01-g.jpg"
+          ]
+        },
+        {
+          "id": "t1-02",
+          "section": "intro",
+          "optionText": null,
+          "role": "xiang",
+          "text": "啊！我的球滾到馬路上了！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/t1-02-b.jpg",
+            "story_cg/t1-02-g.jpg"
+          ]
+        },
+        {
+          "id": "t1-03",
+          "section": "intro",
+          "optionText": null,
+          "role": "xiang",
+          "text": "我去撿！車子還很遠，衝過去一下子就好了！",
+          "needsGenderVariant": false,
+          "files": [
+            "t1-03.jpg"
+          ]
+        },
+        {
+          "id": "t1-04",
+          "section": "intro",
+          "optionText": null,
+          "role": "devil",
+          "text": "對呀對呀，快跑過去，撿個球而已嘛～",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/t1-04-b.jpg",
+            "story_cg/t1-04-g.jpg"
+          ]
+        },
+        {
+          "id": "t1-05",
+          "section": "intro",
+          "optionText": null,
+          "role": "angel",
+          "text": "等一下！車子開得很快，駕駛不一定來得及停下來！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/t1-05-b.jpg",
+            "story_cg/t1-05-g.jpg"
+          ]
+        },
+        {
+          "id": "t1-a1",
+          "section": "opt_wrong_1",
+          "optionText": "跟阿翔一起衝到馬路上撿球",
+          "role": "nar",
+          "text": "叭——！一輛車緊急煞車，差一點就撞到你們！",
+          "needsGenderVariant": true,
+          "files": [
+            "t1-a1-b.jpg",
+            "t1-a1-g.jpg"
+          ]
+        },
+        {
+          "id": "t1-a2",
+          "section": "opt_wrong_1",
+          "optionText": "跟阿翔一起衝到馬路上撿球",
+          "role": "nar",
+          "text": "駕駛叔叔嚇壞了，你和阿翔也嚇得腿都軟了……",
+          "needsGenderVariant": true,
+          "files": [
+            "t1-a2-b.jpg",
+            "t1-a2-g.jpg"
+          ]
+        },
+        {
+          "id": "t1-b1",
+          "section": "opt_wrong_2",
+          "optionText": "在馬路邊跟阿翔追著球玩",
+          "role": "nar",
+          "text": "你們在馬路邊追來追去，一不小心就跑進了車道……",
+          "needsGenderVariant": true,
+          "files": [
+            "t1-b1-b.jpg",
+            "t1-b1-g.jpg"
+          ]
+        },
+        {
+          "id": "t1-b2",
+          "section": "opt_wrong_2",
+          "optionText": "在馬路邊跟阿翔追著球玩",
+          "role": "nar",
+          "text": "車子從轉角開過來，根本來不及停，好危險！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/t1-b2-b.jpg",
+            "story_cg/t1-b2-g.jpg"
+          ]
+        },
+        {
+          "id": "t1-c1",
+          "section": "opt_ok",
+          "optionText": "拉住阿翔，請導護老師幫忙，走斑馬線",
+          "role": "me",
+          "text": "阿翔，等一下！不可以衝到馬路上，我們請導護老師幫忙！",
+          "needsGenderVariant": true,
+          "files": [
+            "t1-c1-b.jpg",
+            "t1-c1-g.jpg"
+          ]
+        },
+        {
+          "id": "t1-c2",
+          "section": "opt_ok",
+          "optionText": "拉住阿翔，請導護老師幫忙，走斑馬線",
+          "role": "tguard",
+          "text": "你們做得很好！老師舉起旗子讓車子停下來，幫你們把球撿回來了。",
+          "needsGenderVariant": true,
+          "files": [
+            "t1-c2-b.jpg",
+            "t1-c2-g.jpg"
+          ]
+        },
+        {
+          "id": "t1-c3",
+          "section": "opt_ok",
+          "optionText": "拉住阿翔，請導護老師幫忙，走斑馬線",
+          "role": "xiang",
+          "text": "謝謝老師！我差點就做了很危險的事……",
+          "needsGenderVariant": true,
+          "files": [
+            "t1-c3-b.jpg",
+            "t1-c3-g.jpg"
+          ]
+        },
+        {
+          "id": "t1-c4",
+          "section": "opt_ok",
+          "optionText": "拉住阿翔，請導護老師幫忙，走斑馬線",
+          "role": "tguard",
+          "text": "記住：東西掉到馬路上，不要自己衝去撿，要請大人幫忙喔！",
+          "needsGenderVariant": true,
+          "files": [
+            "t1-c4-b.jpg",
+            "t1-c4-g.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "chapter": "第六章　惡意行為",
+      "tag": "惡意行為",
+      "title": "走廊上的惡作劇照片",
+      "npc": "kai",
+      "boss": "frost",
+      "lineCount": 15,
+      "lines": [
+        {
+          "id": "e5-01",
+          "section": "intro",
+          "optionText": null,
+          "role": "nar",
+          "text": "下課時間，五年級的阿凱在走廊上，看到三年級的小宇跌了一跤。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/e5-01.jpg"
+          ]
+        },
+        {
+          "id": "e5-02",
+          "section": "intro",
+          "optionText": null,
+          "role": "kai",
+          "text": "哈哈，你剛剛跌倒的樣子好好笑！我拍下來了！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e5-02-b.jpg",
+            "story_cg/e5-02-g.jpg"
+          ]
+        },
+        {
+          "id": "e5-03",
+          "section": "intro",
+          "optionText": null,
+          "role": "kai",
+          "text": "我要把這張醜照傳到群組，讓全班一起笑！",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/e5-03.jpg"
+          ]
+        },
+        {
+          "id": "e5-04",
+          "section": "intro",
+          "optionText": null,
+          "role": "yu",
+          "text": "不要……拜託你把照片刪掉……",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e5-04-b.jpg",
+            "story_cg/e5-04-g.jpg"
+          ]
+        },
+        {
+          "id": "e5-05",
+          "section": "intro",
+          "optionText": null,
+          "role": "devil",
+          "text": "只是開玩笑而已，跟著笑一下又沒關係！",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/e5-05.jpg"
+          ]
+        },
+        {
+          "id": "e5-06",
+          "section": "intro",
+          "optionText": null,
+          "role": "angel",
+          "text": "就算只有一次，故意讓別人難堪，也是惡意行為。如果一直重複，就會變成霸凌。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/e5-06.jpg"
+          ]
+        },
+        {
+          "id": "e5-a1",
+          "section": "opt_wrong_1",
+          "optionText": "跟著一起笑，把照片轉傳出去",
+          "role": "nar",
+          "text": "照片在網路上被轉傳了好多次，越來越多人看到。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/e5-a1.jpg"
+          ]
+        },
+        {
+          "id": "e5-a2",
+          "section": "opt_wrong_1",
+          "optionText": "跟著一起笑，把照片轉傳出去",
+          "role": "nar",
+          "text": "小宇再也不敢來學校，一個人躲在房間裡哭……",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/e5-a2.jpg"
+          ]
+        },
+        {
+          "id": "e5-b1",
+          "section": "opt_wrong_2",
+          "optionText": "假裝沒看到，趕快走開",
+          "role": "nar",
+          "text": "你走開了，照片還是被傳了出去，大家都在笑小宇。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e5-b1-b.jpg",
+            "story_cg/e5-b1-g.jpg"
+          ]
+        },
+        {
+          "id": "e5-b2",
+          "section": "opt_wrong_2",
+          "optionText": "假裝沒看到，趕快走開",
+          "role": "nar",
+          "text": "阿凱覺得很好玩，後來一次又一次拿小宇開玩笑，變成了霸凌……",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/e5-b2.jpg"
+          ]
+        },
+        {
+          "id": "e5-c1",
+          "section": "opt_ok",
+          "optionText": "站到小宇身邊，請阿凱停止，再一起找老師",
+          "role": "me",
+          "text": "阿凱，請你停下來！這樣會傷害別人。小宇，我陪你去找老師。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e5-c1-b.jpg",
+            "story_cg/e5-c1-g.jpg"
+          ]
+        },
+        {
+          "id": "e5-c2",
+          "section": "opt_ok",
+          "optionText": "站到小宇身邊，請阿凱停止，再一起找老師",
+          "role": "kai",
+          "text": "對不起……我只是覺得好玩，沒想到小宇這麼難過。我會把照片刪掉。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e5-c2-b.jpg",
+            "story_cg/e5-c2-g.jpg"
+          ]
+        },
+        {
+          "id": "e5-c3",
+          "section": "opt_ok",
+          "optionText": "站到小宇身邊，請阿凱停止，再一起找老師",
+          "role": "yu",
+          "text": "謝謝你站在我這邊，我覺得沒有那麼害怕了。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e5-c3-b.jpg",
+            "story_cg/e5-c3-g.jpg"
+          ]
+        },
+        {
+          "id": "e5-c4",
+          "section": "opt_ok",
+          "optionText": "站到小宇身邊，請阿凱停止，再一起找老師",
+          "role": "teacher",
+          "text": "做得好！就算只發生一次，也要勇敢說停、陪伴對方，再告訴大人。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e5-c4-b.jpg",
+            "story_cg/e5-c4-g.jpg"
+          ]
+        },
+        {
+          "id": "e5-c5",
+          "section": "opt_ok",
+          "optionText": "站到小宇身邊，請阿凱停止，再一起找老師",
+          "role": "teacher",
+          "text": "記住：一次故意傷害人，是惡意行為；一再欺負比較弱小的人，就是霸凌。兩種都不可以！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e5-c5-b.jpg",
+            "story_cg/e5-c5-g.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h1",
+      "chapter": "第七章　性騷擾防治",
+      "tag": "性騷擾防治",
+      "title": "走廊上的「玩笑」",
+      "npc": null,
+      "boss": "grab",
+      "lineCount": 13,
+      "lines": [
+        {
+          "id": "H-01",
+          "section": "intro",
+          "optionText": null,
+          "role": "nar",
+          "text": "下課時，走廊上的阿誠又在捉弄四年級的小雯。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/H-01.jpg"
+          ]
+        },
+        {
+          "id": "H-02",
+          "section": "intro",
+          "optionText": null,
+          "role": "cheng",
+          "text": "嘿嘿，掀一下裙子而已，開開玩笑嘛！大家快來看！",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/H-02.jpg"
+          ]
+        },
+        {
+          "id": "H-03",
+          "section": "intro",
+          "optionText": null,
+          "role": "wen",
+          "text": "不要這樣！我很不舒服……",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/H-03.jpg"
+          ]
+        },
+        {
+          "id": "H-04",
+          "section": "intro",
+          "optionText": null,
+          "role": "devil",
+          "text": "大家都在笑耶，你也跟著笑一下，才不會被當成怪人。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/H-04-b.jpg",
+            "story_cg/H-04-g.jpg"
+          ]
+        },
+        {
+          "id": "H-05",
+          "section": "intro",
+          "optionText": null,
+          "role": "angel",
+          "text": "讓別人不舒服的玩笑，故意碰觸或取笑別人的身體，就是性騷擾！",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/H-05.jpg"
+          ]
+        },
+        {
+          "id": "H-a1",
+          "section": "opt_wrong_1",
+          "optionText": "跟著大家一起笑",
+          "role": "nar",
+          "text": "你跟著大家一起笑，小雯哭著跑開了，好幾天都不敢來上學。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/H-a1-b.jpg",
+            "story_cg/H-a1-g.jpg"
+          ]
+        },
+        {
+          "id": "H-a2",
+          "section": "opt_wrong_1",
+          "optionText": "跟著大家一起笑",
+          "role": "angel",
+          "text": "跟著起鬨，會讓被欺負的人更受傷。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/H-a2.jpg"
+          ]
+        },
+        {
+          "id": "H-b1",
+          "section": "opt_wrong_2",
+          "optionText": "覺得不關我的事，走開",
+          "role": "nar",
+          "text": "你走開了。阿誠覺得沒有人管，隔天又去捉弄別的同學。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/H-b1-b.jpg",
+            "story_cg/H-b1-g.jpg"
+          ]
+        },
+        {
+          "id": "H-b2",
+          "section": "opt_wrong_2",
+          "optionText": "覺得不關我的事，走開",
+          "role": "angel",
+          "text": "沉默不會讓事情停止，要讓大人知道才能保護大家。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/H-b2.jpg"
+          ]
+        },
+        {
+          "id": "H-c1",
+          "section": "opt_ok",
+          "optionText": "大聲說「停！」，陪小雯告訴老師",
+          "role": "me",
+          "text": "阿誠，停！別人說不要就要停，這是性騷擾！小雯，我陪你去找老師。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/H-c1-b.jpg",
+            "story_cg/H-c1-g.jpg"
+          ]
+        },
+        {
+          "id": "H-c2",
+          "section": "opt_ok",
+          "optionText": "大聲說「停！」，陪小雯告訴老師",
+          "role": "teacher",
+          "text": "你們做得很好！身體是自己的，別人說「不要」，就一定要停止。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/H-c2-b.jpg",
+            "story_cg/H-c2-g.jpg"
+          ]
+        },
+        {
+          "id": "H-c3",
+          "section": "opt_ok",
+          "optionText": "大聲說「停！」，陪小雯告訴老師",
+          "role": "cheng",
+          "text": "對不起……我以為只是好玩。我以後不會再這樣了。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/H-c3-b.jpg",
+            "story_cg/H-c3-g.jpg"
+          ]
+        },
+        {
+          "id": "H-end",
+          "section": "opt_ok",
+          "optionText": "大聲說「停！」，陪小雯告訴老師",
+          "role": "angel",
+          "text": "尊重別人的身體界線；遇到不舒服的事，說不要、離開、告訴大人！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/H-end-b.jpg",
+            "story_cg/H-end-g.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "chapter": "第八章　關係霸凌",
+      "tag": "關係霸凌",
+      "title": "舞蹈教室的謠言",
+      "npc": "qiqi",
+      "boss": "shadow",
+      "lineCount": 14,
+      "lines": [
+        {
+          "id": "r2-01",
+          "section": "intro",
+          "optionText": null,
+          "role": "nar",
+          "text": "舞蹈教室裡，熱舞社正在分組。這個學期以來，安安一直被大家排擠。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/r2-01.jpg"
+          ]
+        },
+        {
+          "id": "r2-02",
+          "section": "intro",
+          "optionText": null,
+          "role": "qiqi",
+          "text": "我們這組又不要安安。大家都說她跳舞會拖累別人，還會偷偷跟老師告狀。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/r2-02.jpg"
+          ]
+        },
+        {
+          "id": "r2-03",
+          "section": "intro",
+          "optionText": null,
+          "role": "qiqi",
+          "text": "誰敢讓安安加入，就不准跟我們一起玩！",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/r2-03.jpg"
+          ]
+        },
+        {
+          "id": "r2-04",
+          "section": "intro",
+          "optionText": null,
+          "role": "anan",
+          "text": "我沒有告狀……為什麼大家都不要我……",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/r2-04.jpg"
+          ]
+        },
+        {
+          "id": "r2-05",
+          "section": "intro",
+          "optionText": null,
+          "role": "devil",
+          "text": "謠言傳得越快越好玩！你也說一句嘛！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/r2-05-b.jpg",
+            "story_cg/r2-05-g.jpg"
+          ]
+        },
+        {
+          "id": "r2-06",
+          "section": "intro",
+          "optionText": null,
+          "role": "angel",
+          "text": "一直散播謠言、威脅別人不准跟誰當朋友，這就是關係霸凌。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/r2-06.jpg"
+          ]
+        },
+        {
+          "id": "r2-a1",
+          "section": "opt_wrong_1",
+          "optionText": "怕被排擠，跟著說安安的壞話",
+          "role": "nar",
+          "text": "謠言越傳越誇張，全年級都以為安安是愛告狀的人。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/r2-a1.jpg"
+          ]
+        },
+        {
+          "id": "r2-a2",
+          "section": "opt_wrong_1",
+          "optionText": "怕被排擠，跟著說安安的壞話",
+          "role": "nar",
+          "text": "安安每天一個人吃午餐，最後連熱舞社都退出了……",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/r2-a2.jpg"
+          ]
+        },
+        {
+          "id": "r2-b1",
+          "section": "opt_wrong_2",
+          "optionText": "心裡覺得不對，但什麼都不說",
+          "role": "nar",
+          "text": "沒有人替安安說話，她一個人站在鏡子前，一直沒有被分到組。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/r2-b1.jpg"
+          ]
+        },
+        {
+          "id": "r2-b2",
+          "section": "opt_wrong_2",
+          "optionText": "心裡覺得不對，但什麼都不說",
+          "role": "nar",
+          "text": "表演那天，安安請假，沒有來學校……",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/r2-b2.jpg"
+          ]
+        },
+        {
+          "id": "r2-c1",
+          "section": "opt_ok",
+          "optionText": "不傳謠言，邀請安安加入自己這組，並告訴老師",
+          "role": "me",
+          "text": "我不相信沒有證據的謠言。安安，來我們這組一起跳吧！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/r2-c1-b.jpg",
+            "story_cg/r2-c1-g.jpg"
+          ]
+        },
+        {
+          "id": "r2-c2",
+          "section": "opt_ok",
+          "optionText": "不傳謠言，邀請安安加入自己這組，並告訴老師",
+          "role": "qiqi",
+          "text": "對不起，那些話是我亂說的……我不該叫大家排擠你。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/r2-c2-b.jpg",
+            "story_cg/r2-c2-g.jpg"
+          ]
+        },
+        {
+          "id": "r2-c3",
+          "section": "opt_ok",
+          "optionText": "不傳謠言，邀請安安加入自己這組，並告訴老師",
+          "role": "anan",
+          "text": "謝謝你相信我！我會努力跳好的！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/r2-c3-b.jpg",
+            "story_cg/r2-c3-g.jpg"
+          ]
+        },
+        {
+          "id": "r2-c4",
+          "section": "opt_ok",
+          "optionText": "不傳謠言，邀請安安加入自己這組，並告訴老師",
+          "role": "teacher",
+          "text": "做得好！謠言不聽、不傳，還願意邀請同學，大家的舞一定會跳得更整齊。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/r2-c4-b.jpg",
+            "story_cg/r2-c4-g.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "chapter": "第九章　法治教育",
+      "tag": "法治教育",
+      "title": "便利商店的誘惑",
+      "npc": null,
+      "boss": "thief",
+      "lineCount": 13,
+      "lines": [
+        {
+          "id": "S-01",
+          "section": "intro",
+          "optionText": null,
+          "role": "nar",
+          "text": "放學後，你和同學小虎走進校門對面的便利商店。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/S-01-b.jpg",
+            "story_cg/S-01-g.jpg"
+          ]
+        },
+        {
+          "id": "S-02",
+          "section": "intro",
+          "optionText": null,
+          "role": "hu",
+          "text": "欸，店員姐姐在忙，我們拿一包糖果放進口袋就走，不會被發現啦！",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/S-02.jpg"
+          ]
+        },
+        {
+          "id": "S-03",
+          "section": "intro",
+          "optionText": null,
+          "role": "devil",
+          "text": "嘿嘿，一包糖果而已嘛，又沒有人看到～",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/S-03.jpg"
+          ]
+        },
+        {
+          "id": "S-04",
+          "section": "intro",
+          "optionText": null,
+          "role": "angel",
+          "text": "不是自己的東西，沒有付錢就拿走，就是偷竊喔！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/S-04-b.jpg",
+            "story_cg/S-04-g.jpg"
+          ]
+        },
+        {
+          "id": "S-a1",
+          "section": "opt_wrong_1",
+          "optionText": "跟著拿一包，反正不會被發現",
+          "role": "clerk",
+          "text": "同學，請等一下！你口袋裡的糖果還沒有結帳喔。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/S-a1-b.jpg",
+            "story_cg/S-a1-g.jpg"
+          ]
+        },
+        {
+          "id": "S-a2",
+          "section": "opt_wrong_1",
+          "optionText": "跟著拿一包，反正不會被發現",
+          "role": "clerk",
+          "text": "店裡到處都有監視器，我要通知你的老師和爸爸媽媽。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/S-a2-b.jpg",
+            "story_cg/S-a2-g.jpg"
+          ]
+        },
+        {
+          "id": "S-a3",
+          "section": "opt_wrong_1",
+          "optionText": "跟著拿一包，反正不會被發現",
+          "role": "me",
+          "text": "我……我好後悔，一包糖果讓爸爸媽媽要來店裡道歉……",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/S-a3-b.jpg",
+            "story_cg/S-a3-g.jpg"
+          ]
+        },
+        {
+          "id": "S-b1",
+          "section": "opt_wrong_2",
+          "optionText": "假裝沒看到，自己先走開",
+          "role": "angel",
+          "text": "看到朋友要做錯事卻裝作沒看到，他可能會越陷越深。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/S-b1.jpg"
+          ]
+        },
+        {
+          "id": "S-b2",
+          "section": "opt_wrong_2",
+          "optionText": "假裝沒看到，自己先走開",
+          "role": "angel",
+          "text": "真正的好朋友，會勸他、陪他把事情做對。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/S-b2.jpg"
+          ]
+        },
+        {
+          "id": "S-c1",
+          "section": "opt_ok",
+          "optionText": "勸小虎放回去，想吃就用零用錢買",
+          "role": "me",
+          "text": "小虎，這樣是偷竊，是違法的！我們把它放回去，想吃就用零用錢買吧。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/S-c1-b.jpg",
+            "story_cg/S-c1-g.jpg"
+          ]
+        },
+        {
+          "id": "S-c2",
+          "section": "opt_ok",
+          "optionText": "勸小虎放回去，想吃就用零用錢買",
+          "role": "hu",
+          "text": "……你說得對，我差點做錯事了。我用零用錢買！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/S-c2-b.jpg",
+            "story_cg/S-c2-g.jpg"
+          ]
+        },
+        {
+          "id": "S-c3",
+          "section": "opt_ok",
+          "optionText": "勸小虎放回去，想吃就用零用錢買",
+          "role": "clerk",
+          "text": "謝謝你們誠實又勇敢，你們都是好孩子！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/S-c3-b.jpg",
+            "story_cg/S-c3-g.jpg"
+          ]
+        },
+        {
+          "id": "S-end",
+          "section": "opt_ok",
+          "optionText": "勸小虎放回去，想吃就用零用錢買",
+          "role": "angel",
+          "text": "想要的東西，用自己的零用錢買；看到朋友做錯事，勇敢勸他。這就是守法的好公民！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/S-end-b.jpg",
+            "story_cg/S-end-g.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "chapter": "第十章　反毒",
+      "tag": "反毒",
+      "title": "操場角落的電子煙",
+      "npc": "hao",
+      "boss": "vape",
+      "lineCount": 13,
+      "lines": [
+        {
+          "id": "e2-01",
+          "section": "intro",
+          "optionText": null,
+          "role": "nar",
+          "text": "操場的角落，六年級的阿豪學長正偷偷吐出白白的煙。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/e2-01.jpg"
+          ]
+        },
+        {
+          "id": "e2-02",
+          "section": "intro",
+          "optionText": null,
+          "role": "hao",
+          "text": "你要不要試試看？這是水果口味的電子煙，超香的！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e2-02-b.jpg",
+            "story_cg/e2-02-g.jpg"
+          ]
+        },
+        {
+          "id": "e2-03",
+          "section": "intro",
+          "optionText": null,
+          "role": "hao",
+          "text": "大家都在玩，不敢試的人就是膽小鬼！",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/e2-03.jpg"
+          ]
+        },
+        {
+          "id": "e2-04",
+          "section": "intro",
+          "optionText": null,
+          "role": "devil",
+          "text": "不試就會被笑喔！吸一口就好，大家才會跟你當朋友。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e2-04-b.jpg",
+            "story_cg/e2-04-g.jpg"
+          ]
+        },
+        {
+          "id": "e2-05",
+          "section": "intro",
+          "optionText": null,
+          "role": "angel",
+          "text": "電子煙會傷害身體，有些煙油裡，還可能被偷偷加了毒品。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/e2-05.jpg"
+          ]
+        },
+        {
+          "id": "e2-a1",
+          "section": "opt_wrong_1",
+          "optionText": "吸一口就好，不想被笑",
+          "role": "nar",
+          "text": "你吸了一口，馬上咳個不停，喉嚨好痛、頭好暈。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e2-a1-b.jpg",
+            "story_cg/e2-a1-g.jpg"
+          ]
+        },
+        {
+          "id": "e2-a2",
+          "section": "opt_wrong_1",
+          "optionText": "吸一口就好，不想被笑",
+          "role": "nar",
+          "text": "之後學長每天都找你一起抽，你越來越離不開它……",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e2-a2-b.jpg",
+            "story_cg/e2-a2-g.jpg"
+          ]
+        },
+        {
+          "id": "e2-b1",
+          "section": "opt_wrong_2",
+          "optionText": "拿一支回家研究看看",
+          "role": "nar",
+          "text": "你把電子煙藏進書包，被媽媽發現了，媽媽傷心得哭了。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e2-b1-b.jpg",
+            "story_cg/e2-b1-g.jpg"
+          ]
+        },
+        {
+          "id": "e2-b2",
+          "section": "opt_wrong_2",
+          "optionText": "拿一支回家研究看看",
+          "role": "nar",
+          "text": "後來才知道，那支電子煙的煙油裡，真的被加了毒品。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/e2-b2.jpg"
+          ]
+        },
+        {
+          "id": "e2-c1",
+          "section": "opt_ok",
+          "optionText": "拒絕，並勸學長也不要抽",
+          "role": "me",
+          "text": "我不要！電子煙會傷害身體，學長你也不要再抽了。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e2-c1-b.jpg",
+            "story_cg/e2-c1-g.jpg"
+          ]
+        },
+        {
+          "id": "e2-c2",
+          "section": "opt_ok",
+          "optionText": "拒絕，並勸學長也不要抽",
+          "role": "hao",
+          "text": "其實我也咳得很難受……好吧，我去找老師幫忙。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e2-c2-b.jpg",
+            "story_cg/e2-c2-g.jpg"
+          ]
+        },
+        {
+          "id": "e2-c3",
+          "section": "opt_ok",
+          "optionText": "拒絕，並勸學長也不要抽",
+          "role": "teacher",
+          "text": "太棒了！你不但拒絕了，還勸告朋友，這叫做友誼勸誡。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e2-c3-b.jpg",
+            "story_cg/e2-c3-g.jpg"
+          ]
+        },
+        {
+          "id": "e2-c4",
+          "section": "opt_ok",
+          "optionText": "拒絕，並勸學長也不要抽",
+          "role": "teacher",
+          "text": "真正的朋友，不會逼你做傷害身體的事。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e2-c4-b.jpg",
+            "story_cg/e2-c4-g.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "chapter": "第十一章　關係霸凌",
+      "tag": "關係霸凌",
+      "title": "操場邊的「不說話挑戰」",
+      "npc": null,
+      "boss": "clique",
+      "lineCount": 14,
+      "lines": [
+        {
+          "id": "r3-01",
+          "section": "intro",
+          "optionText": null,
+          "role": "nar",
+          "text": "下課時的操場邊，六年級的心妤把幾個同學叫到身邊，小聲說著什麼。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/r3-01.jpg"
+          ]
+        },
+        {
+          "id": "r3-02",
+          "section": "intro",
+          "optionText": null,
+          "role": "xinyu",
+          "text": "我們來玩「不說話挑戰」！這個禮拜，誰都不准跟小萱說話。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/r3-02.jpg"
+          ]
+        },
+        {
+          "id": "r3-03",
+          "section": "intro",
+          "optionText": null,
+          "role": "xinyu",
+          "text": "誰跟她說話就輸了，以後也別想跟我們一起玩。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/r3-03.jpg"
+          ]
+        },
+        {
+          "id": "r3-04",
+          "section": "intro",
+          "optionText": null,
+          "role": "xuan",
+          "text": "大家怎麼都不理我……我到底做錯了什麼？",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/r3-04.jpg"
+          ]
+        },
+        {
+          "id": "r3-05",
+          "section": "intro",
+          "optionText": null,
+          "role": "devil",
+          "text": "只是個遊戲嘛！跟大家一起不理她，你才不會變成下一個。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/r3-05-b.jpg",
+            "story_cg/r3-05-g.jpg"
+          ]
+        },
+        {
+          "id": "r3-06",
+          "section": "intro",
+          "optionText": null,
+          "role": "angel",
+          "text": "故意帶頭讓大家冷落一個人，而且一天又一天，這是關係霸凌！",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/r3-06.jpg"
+          ]
+        },
+        {
+          "id": "r3-a1",
+          "section": "opt_wrong_1",
+          "optionText": "加入挑戰，一整週都不跟小萱說話",
+          "role": "nar",
+          "text": "你也不理小萱。一個禮拜後，她每天一個人坐在角落，連午餐都吃不下。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/r3-a1-b.jpg",
+            "story_cg/r3-a1-g.jpg"
+          ]
+        },
+        {
+          "id": "r3-a2",
+          "section": "opt_wrong_1",
+          "optionText": "加入挑戰，一整週都不跟小萱說話",
+          "role": "angel",
+          "text": "冷落也是一種傷害，跟著做就成了幫兇。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/r3-a2.jpg"
+          ]
+        },
+        {
+          "id": "r3-b1",
+          "section": "opt_wrong_2",
+          "optionText": "偷偷傳紙條安慰小萱，但大家面前還是不理她",
+          "role": "nar",
+          "text": "你偷偷傳紙條安慰小萱，可是在大家面前，你還是不敢理她。挑戰一直沒有停。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/r3-b1-b.jpg",
+            "story_cg/r3-b1-g.jpg"
+          ]
+        },
+        {
+          "id": "r3-b2",
+          "section": "opt_wrong_2",
+          "optionText": "偷偷傳紙條安慰小萱，但大家面前還是不理她",
+          "role": "angel",
+          "text": "偷偷關心很好，但要讓霸凌停下來，需要說出來，讓大人知道。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/r3-b2.jpg"
+          ]
+        },
+        {
+          "id": "r3-c1",
+          "section": "opt_ok",
+          "optionText": "不參加挑戰，主動跟小萱說話，並告訴老師",
+          "role": "me",
+          "text": "我不玩這種挑戰！小萱，我們一起去玩吧。我也要告訴老師。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/r3-c1-b.jpg",
+            "story_cg/r3-c1-g.jpg"
+          ]
+        },
+        {
+          "id": "r3-c2",
+          "section": "opt_ok",
+          "optionText": "不參加挑戰，主動跟小萱說話，並告訴老師",
+          "role": "teacher",
+          "text": "謝謝你說出來。故意讓大家冷落同學，就是關係霸凌，主任會好好處理。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/r3-c2-b.jpg",
+            "story_cg/r3-c2-g.jpg"
+          ]
+        },
+        {
+          "id": "r3-c3",
+          "section": "opt_ok",
+          "optionText": "不參加挑戰，主動跟小萱說話，並告訴老師",
+          "role": "xinyu",
+          "text": "我只是覺得好玩……沒想到小萱這麼難過。小萱，對不起。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/r3-c3-b.jpg",
+            "story_cg/r3-c3-g.jpg"
+          ]
+        },
+        {
+          "id": "r3-end",
+          "section": "opt_ok",
+          "optionText": "不參加挑戰，主動跟小萱說話，並告訴老師",
+          "role": "angel",
+          "text": "不跟著冷落、主動伸出手，再告訴大人，就能讓霸凌停下來！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/r3-end-b.jpg",
+            "story_cg/r3-end-g.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "chapter": "第十二章　肢體霸凌",
+      "tag": "肢體霸凌",
+      "title": "被踢倒的積木城堡",
+      "npc": "abin",
+      "boss": "fist",
+      "lineCount": 15,
+      "lines": [
+        {
+          "id": "p2-01",
+          "section": "intro",
+          "optionText": null,
+          "role": "nar",
+          "text": "積木教室裡，三年級的柏宇花了一個月，終於蓋好他的積木城堡。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/p2-01.jpg"
+          ]
+        },
+        {
+          "id": "p2-02",
+          "section": "intro",
+          "optionText": null,
+          "role": "abin",
+          "text": "這什麼爛城堡！",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/p2-02.jpg"
+          ]
+        },
+        {
+          "id": "p2-03",
+          "section": "intro",
+          "optionText": null,
+          "role": "nar",
+          "text": "六年級的阿彬一腳把城堡踢倒。這已經不是第一次了，他每個星期都在欺負柏宇。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/p2-03.jpg"
+          ]
+        },
+        {
+          "id": "p2-04",
+          "section": "intro",
+          "optionText": null,
+          "role": "abin",
+          "text": "跟上次一樣，明天把零用錢帶來給我，不然你就慘了！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/p2-04-b.jpg",
+            "story_cg/p2-04-g.jpg"
+          ]
+        },
+        {
+          "id": "p2-05",
+          "section": "intro",
+          "optionText": null,
+          "role": "boyu",
+          "text": "我的城堡……我好害怕……",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/p2-05.jpg"
+          ]
+        },
+        {
+          "id": "p2-06",
+          "section": "intro",
+          "optionText": null,
+          "role": "devil",
+          "text": "別多管閒事，阿彬那麼兇，你打不過他的！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/p2-06-b.jpg",
+            "story_cg/p2-06-g.jpg"
+          ]
+        },
+        {
+          "id": "p2-07",
+          "section": "intro",
+          "optionText": null,
+          "role": "angel",
+          "text": "比自己小的同學一再被推打、被勒索錢，這就是肢體霸凌，一定要讓大人知道。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/p2-07-b.jpg",
+            "story_cg/p2-07-g.jpg"
+          ]
+        },
+        {
+          "id": "p2-a1",
+          "section": "opt_wrong_1",
+          "optionText": "拿積木丟阿彬，幫柏宇報仇",
+          "role": "nar",
+          "text": "積木打中了阿彬的頭，阿彬氣得衝過來，大家扭打在一起。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/p2-a1.jpg"
+          ]
+        },
+        {
+          "id": "p2-a2",
+          "section": "opt_wrong_1",
+          "optionText": "拿積木丟阿彬，幫柏宇報仇",
+          "role": "nar",
+          "text": "好幾個人都受傷了，教室亂成一團……",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/p2-a2.jpg"
+          ]
+        },
+        {
+          "id": "p2-b1",
+          "section": "opt_wrong_2",
+          "optionText": "答應幫柏宇保守祕密，不告訴任何人",
+          "role": "nar",
+          "text": "柏宇每天都偷偷把零用錢交給阿彬，越來越害怕上學。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/p2-b1.jpg"
+          ]
+        },
+        {
+          "id": "p2-b2",
+          "section": "opt_wrong_2",
+          "optionText": "答應幫柏宇保守祕密，不告訴任何人",
+          "role": "nar",
+          "text": "阿彬要的越來越多，柏宇連午餐錢都被拿走了……",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/p2-b2.jpg"
+          ]
+        },
+        {
+          "id": "p2-c1",
+          "section": "opt_ok",
+          "optionText": "保護柏宇遠離危險，馬上告訴社團老師和家長",
+          "role": "me",
+          "text": "阿彬，住手！柏宇，我們先離開這裡，馬上去告訴老師。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/p2-c1-b.jpg",
+            "story_cg/p2-c1-g.jpg"
+          ]
+        },
+        {
+          "id": "p2-c2",
+          "section": "opt_ok",
+          "optionText": "保護柏宇遠離危險，馬上告訴社團老師和家長",
+          "role": "abin",
+          "text": "對不起……我不該踢壞你的城堡，更不該跟你要錢。我幫你一起蓋回來。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/p2-c2-b.jpg",
+            "story_cg/p2-c2-g.jpg"
+          ]
+        },
+        {
+          "id": "p2-c3",
+          "section": "opt_ok",
+          "optionText": "保護柏宇遠離危險，馬上告訴社團老師和家長",
+          "role": "boyu",
+          "text": "謝謝你！這一次，我們一起蓋更堅固的城堡！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/p2-c3-b.jpg",
+            "story_cg/p2-c3-g.jpg"
+          ]
+        },
+        {
+          "id": "p2-c4",
+          "section": "opt_ok",
+          "optionText": "保護柏宇遠離危險，馬上告訴社團老師和家長",
+          "role": "teacher",
+          "text": "做得好！被威脅、被要錢，不要保守祕密，一定要告訴老師和家長。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/p2-c4-b.jpg",
+            "story_cg/p2-c4-g.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "x1",
+      "chapter": "第十三章　性剝削防制",
+      "tag": "性剝削防制",
+      "title": "手機裡的「好哥哥」",
+      "npc": null,
+      "boss": "mask",
+      "lineCount": 13,
+      "lines": [
+        {
+          "id": "X-01",
+          "section": "intro",
+          "optionText": null,
+          "role": "nar",
+          "text": "社區圖書館前的長椅上，五年級的小玲盯著手機，臉色怪怪的。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/X-01.jpg"
+          ]
+        },
+        {
+          "id": "X-02",
+          "section": "intro",
+          "optionText": null,
+          "role": "ling",
+          "text": "遊戲裡認識的「哥哥」說，傳一張我的照片給他，就送我遊戲點數……",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/X-02.jpg"
+          ]
+        },
+        {
+          "id": "X-03",
+          "section": "intro",
+          "optionText": null,
+          "role": "ling",
+          "text": "他還說，這是我們兩個人的秘密，不可以告訴爸媽。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/X-03.jpg"
+          ]
+        },
+        {
+          "id": "X-04",
+          "section": "intro",
+          "optionText": null,
+          "role": "devil",
+          "text": "有點數耶！只是傳一張照片，又沒什麼。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/X-04.jpg"
+          ]
+        },
+        {
+          "id": "X-05",
+          "section": "intro",
+          "optionText": null,
+          "role": "angel",
+          "text": "跟你要照片、還要你保密的網友，非常危險！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/X-05-b.jpg",
+            "story_cg/X-05-g.jpg"
+          ]
+        },
+        {
+          "id": "X-a1",
+          "section": "opt_wrong_1",
+          "optionText": "傳一張照片換點數，反正沒人知道",
+          "role": "nar",
+          "text": "照片傳出去後，那個人開始威脅：不再傳更多，就要把照片給大家看。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/X-a1.jpg"
+          ]
+        },
+        {
+          "id": "X-a2",
+          "section": "opt_wrong_1",
+          "optionText": "傳一張照片換點數，反正沒人知道",
+          "role": "nar",
+          "text": "小玲每天都好害怕，卻不敢跟任何人說……",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/X-a2.jpg"
+          ]
+        },
+        {
+          "id": "X-b1",
+          "section": "opt_wrong_2",
+          "optionText": "幫她把對話刪掉，假裝沒發生",
+          "role": "nar",
+          "text": "你們把對話刪掉了，可是那個人換了一個帳號，又一直傳訊息來。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/X-b1-b.jpg",
+            "story_cg/X-b1-g.jpg"
+          ]
+        },
+        {
+          "id": "X-b2",
+          "section": "opt_wrong_2",
+          "optionText": "幫她把對話刪掉，假裝沒發生",
+          "role": "angel",
+          "text": "刪掉對話，就沒有證據了，大人也比較難幫忙。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/X-b2.jpg"
+          ]
+        },
+        {
+          "id": "X-c1",
+          "section": "opt_ok",
+          "optionText": "不傳照片、截圖存證，陪她告訴大人",
+          "role": "me",
+          "text": "小玲，不可以傳！要你保密的網友不是好人。我們截圖存證，一起去告訴老師！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/X-c1-b.jpg",
+            "story_cg/X-c1-g.jpg"
+          ]
+        },
+        {
+          "id": "X-c2",
+          "section": "opt_ok",
+          "optionText": "不傳照片、截圖存證，陪她告訴大人",
+          "role": "ling",
+          "text": "嗯……說出來，好像就沒有那麼可怕了。謝謝你陪我。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/X-c2-b.jpg",
+            "story_cg/X-c2-g.jpg"
+          ]
+        },
+        {
+          "id": "X-c3",
+          "section": "opt_ok",
+          "optionText": "不傳照片、截圖存證，陪她告訴大人",
+          "role": "teacher",
+          "text": "你們做得非常好！這不是小玲的錯，老師會聯絡爸媽和警察一起處理。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/X-c3-b.jpg",
+            "story_cg/X-c3-g.jpg"
+          ]
+        },
+        {
+          "id": "X-end",
+          "section": "opt_ok",
+          "optionText": "不傳照片、截圖存證，陪她告訴大人",
+          "role": "angel",
+          "text": "不拍、不傳、不留私密照；不守壞秘密，截圖存證，告訴大人，也可以打113！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/X-end-b.jpg",
+            "story_cg/X-end-g.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "chapter": "第十四章　肢體霸凌",
+      "tag": "肢體霸凌",
+      "title": "公園溜滑梯的小霸王",
+      "npc": null,
+      "boss": "shove",
+      "lineCount": 14,
+      "lines": [
+        {
+          "id": "p3-01",
+          "section": "intro",
+          "optionText": null,
+          "role": "nar",
+          "text": "放學後的社區公園，二年級的小丁正排隊等溜滑梯。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/p3-01.jpg"
+          ]
+        },
+        {
+          "id": "p3-02",
+          "section": "intro",
+          "optionText": null,
+          "role": "qiang",
+          "text": "走開！這裡是我的地盤，小不點不准玩！",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/p3-02.jpg"
+          ]
+        },
+        {
+          "id": "p3-03",
+          "section": "intro",
+          "optionText": null,
+          "role": "ding",
+          "text": "好痛……他每天都推我，還踢沙子到我身上……",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/p3-03.jpg"
+          ]
+        },
+        {
+          "id": "p3-04",
+          "section": "intro",
+          "optionText": null,
+          "role": "qiang",
+          "text": "敢告訴大人，明天就讓你更好看！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/p3-04-b.jpg",
+            "story_cg/p3-04-g.jpg"
+          ]
+        },
+        {
+          "id": "p3-05",
+          "section": "intro",
+          "optionText": null,
+          "role": "devil",
+          "text": "他那麼壯，你也推回去啊！以暴制暴最痛快！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/p3-05-b.jpg",
+            "story_cg/p3-05-g.jpg"
+          ]
+        },
+        {
+          "id": "p3-06",
+          "section": "intro",
+          "optionText": null,
+          "role": "angel",
+          "text": "一直故意推人、踢人，欺負比較小的同學，這是肢體霸凌！",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/p3-06.jpg"
+          ]
+        },
+        {
+          "id": "p3-a1",
+          "section": "opt_wrong_1",
+          "optionText": "衝過去推阿強，幫小丁出氣",
+          "role": "nar",
+          "text": "你和阿強扭打成一團，兩個人都受傷了，小丁嚇得大哭。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/p3-a1-b.jpg",
+            "story_cg/p3-a1-g.jpg"
+          ]
+        },
+        {
+          "id": "p3-a2",
+          "section": "opt_wrong_1",
+          "optionText": "衝過去推阿強，幫小丁出氣",
+          "role": "angel",
+          "text": "以暴制暴，只會讓更多人受傷。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/p3-a2.jpg"
+          ]
+        },
+        {
+          "id": "p3-b1",
+          "section": "opt_wrong_2",
+          "optionText": "叫小丁忍一忍，以後別來公園就好",
+          "role": "nar",
+          "text": "小丁再也不敢來公園。沒過幾天，阿強又找上了另一個小朋友。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/p3-b1.jpg"
+          ]
+        },
+        {
+          "id": "p3-b2",
+          "section": "opt_wrong_2",
+          "optionText": "叫小丁忍一忍，以後別來公園就好",
+          "role": "angel",
+          "text": "躲起來不能解決問題，霸凌只會繼續下去。",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/p3-b2.jpg"
+          ]
+        },
+        {
+          "id": "p3-c1",
+          "section": "opt_ok",
+          "optionText": "大聲說停，帶小丁到大人身邊，告訴家長和老師",
+          "role": "me",
+          "text": "阿強，停！推人很危險！小丁，我們先去找大人。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/p3-c1-b.jpg",
+            "story_cg/p3-c1-g.jpg"
+          ]
+        },
+        {
+          "id": "p3-c2",
+          "section": "opt_ok",
+          "optionText": "大聲說停，帶小丁到大人身邊，告訴家長和老師",
+          "role": "teacher",
+          "text": "謝謝你們告訴主任。在校外欺負同學一樣是霸凌，主任會通知家長，一起保護小丁。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/p3-c2-b.jpg",
+            "story_cg/p3-c2-g.jpg"
+          ]
+        },
+        {
+          "id": "p3-c3",
+          "section": "opt_ok",
+          "optionText": "大聲說停，帶小丁到大人身邊，告訴家長和老師",
+          "role": "qiang",
+          "text": "我……我只是想先玩。對不起，我不會再推人了。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/p3-c3-b.jpg",
+            "story_cg/p3-c3-g.jpg"
+          ]
+        },
+        {
+          "id": "p3-end",
+          "section": "opt_ok",
+          "optionText": "大聲說停，帶小丁到大人身邊，告訴家長和老師",
+          "role": "angel",
+          "text": "不以暴制暴、先遠離危險、不守壞祕密，馬上告訴大人！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/p3-end-b.jpg",
+            "story_cg/p3-end-g.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "chapter": "第十五章　反毒",
+      "tag": "反毒",
+      "title": "涼亭裡的網友訊息",
+      "npc": "web",
+      "boss": "pill",
+      "lineCount": 13,
+      "lines": [
+        {
+          "id": "e4-01",
+          "section": "intro",
+          "optionText": null,
+          "role": "nar",
+          "text": "涼亭裡，你的平板跳出一則訊息，是遊戲裡認識的網友星星姊姊。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e4-01-b.jpg",
+            "story_cg/e4-01-g.jpg"
+          ]
+        },
+        {
+          "id": "e4-02",
+          "section": "intro",
+          "optionText": null,
+          "role": "web",
+          "text": "我有一種神奇的小藥丸，吃了打電動整晚都不會累喔！",
+          "needsGenderVariant": false,
+          "files": [
+            "story_cg/e4-02.jpg"
+          ]
+        },
+        {
+          "id": "e4-03",
+          "section": "intro",
+          "optionText": null,
+          "role": "web",
+          "text": "週末來公園找我，我送你。記得一個人來，不要告訴別人。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e4-03-b.jpg",
+            "story_cg/e4-03-g.jpg"
+          ]
+        },
+        {
+          "id": "e4-04",
+          "section": "intro",
+          "optionText": null,
+          "role": "devil",
+          "text": "整晚不累耶！你們在遊戲裡那麼熟，她一定是好人。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e4-04-b.jpg",
+            "story_cg/e4-04-g.jpg"
+          ]
+        },
+        {
+          "id": "e4-05",
+          "section": "intro",
+          "optionText": null,
+          "role": "angel",
+          "text": "網路上的人，你不知道他真正是誰。要你一個人去見面，非常危險！",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e4-05-b.jpg",
+            "story_cg/e4-05-g.jpg"
+          ]
+        },
+        {
+          "id": "e4-a1",
+          "section": "opt_wrong_1",
+          "optionText": "週末一個人去公園找她",
+          "role": "nar",
+          "text": "你到了公園，來的卻是一個陌生的大人，硬要你吞下藥丸……",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e4-a1-b.jpg",
+            "story_cg/e4-a1-g.jpg"
+          ]
+        },
+        {
+          "id": "e4-a2",
+          "section": "opt_wrong_1",
+          "optionText": "週末一個人去公園找她",
+          "role": "nar",
+          "text": "你嚇得大哭，好不容易才跑回了家。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e4-a2-b.jpg",
+            "story_cg/e4-a2-g.jpg"
+          ]
+        },
+        {
+          "id": "e4-b1",
+          "section": "opt_wrong_2",
+          "optionText": "請她把藥丸寄到我家",
+          "role": "nar",
+          "text": "你把家裡的地址告訴了她。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e4-b1-b.jpg",
+            "story_cg/e4-b1-g.jpg"
+          ]
+        },
+        {
+          "id": "e4-b2",
+          "section": "opt_wrong_2",
+          "optionText": "請她把藥丸寄到我家",
+          "role": "nar",
+          "text": "從那天起，常常有陌生人在你家附近走來走去……",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e4-b2-b.jpg",
+            "story_cg/e4-b2-g.jpg"
+          ]
+        },
+        {
+          "id": "e4-c1",
+          "section": "opt_ok",
+          "optionText": "不回覆，截圖給爸媽和老師",
+          "role": "me",
+          "text": "我不吃來路不明的藥，也不會一個人去見網友。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e4-c1-b.jpg",
+            "story_cg/e4-c1-g.jpg"
+          ]
+        },
+        {
+          "id": "e4-c2",
+          "section": "opt_ok",
+          "optionText": "不回覆，截圖給爸媽和老師",
+          "role": "nar",
+          "text": "你沒有回覆，把訊息截圖，交給了爸爸媽媽和老師。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e4-c2-b.jpg",
+            "story_cg/e4-c2-g.jpg"
+          ]
+        },
+        {
+          "id": "e4-c3",
+          "section": "opt_ok",
+          "optionText": "不回覆，截圖給爸媽和老師",
+          "role": "teacher",
+          "text": "非常好！不赴約、不給個人資料、告訴大人，就能保護自己。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e4-c3-b.jpg",
+            "story_cg/e4-c3-g.jpg"
+          ]
+        },
+        {
+          "id": "e4-c4",
+          "section": "opt_ok",
+          "optionText": "不回覆，截圖給爸媽和老師",
+          "role": "teacher",
+          "text": "網路上要你保密、說要送你東西的人，都要特別小心。",
+          "needsGenderVariant": true,
+          "files": [
+            "story_cg/e4-c4-b.jpg",
+            "story_cg/e4-c4-g.jpg"
+          ]
+        }
+      ]
+    }
+  ]
+}
