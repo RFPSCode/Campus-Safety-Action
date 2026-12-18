@@ -86,6 +86,7 @@ body.has-cg.choosing #choices .btn{padding:10px 16px;font-size:clamp(15px,2.1vw,
 #pick{display:flex;gap:18px}
 #pick .btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 22px}
 #pick canvas{width:72px;height:96px;image-rendering:pixelated}
+#pick .pickimg{height:150px;width:auto;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
 #loadmsg{font-size:14px;opacity:.85;text-shadow:0 1px 0 #000}
 .modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
 .modal .frame{width:min(560px,92vw);padding:20px;max-height:90vh;overflow:auto}
@@ -200,7 +201,7 @@ body.cut #keyhint,body.touch #keyhint{display:none}
 #logo .sch{display:block;width:max-content;margin:8px auto 8px;background:#fff;color:#1d2466;font-weight:900;padding:2px 18px;border-radius:999px;border:3px solid #1d2466;font-size:clamp(14px,2.2vw,20px);letter-spacing:.2em}
 #badges img{width:30px;height:30px;border-radius:50%;background:#fff}
 #cert img{width:64px;height:64px}
-@media (max-height:520px){.club .role{font-size:11px}.club canvas{width:36px;height:48px}.club .sk{display:none}#clubs .ct{font-size:20px}#clubs .cs{display:none}#clubgrid{max-height:70vh}#emb{width:44px;height:44px}#logo .sch{margin:3px auto;font-size:13px}.act{width:64px;height:64px;font-size:24px}.act.mag{width:54px;height:54px;font-size:20px;margin-bottom:36px}#stats{padding:3px 8px;gap:6px}#stats .lv b{font-size:18px}#stats .pw{font-size:12px}#bossbar .nm{font-size:14px}#fact{bottom:84px;font-size:14px}#lvup h2{font-size:20px}#logo .l1{font-size:46px}#logo .l2{font-size:15px;margin-top:6px}#title{gap:8px}#pick canvas{width:48px;height:64px}#pick .btn{padding:6px 14px}#dlg{min-height:92px;padding:8px 12px;bottom:6px;gap:10px}#por{width:68px;height:68px}#name{margin-bottom:4px}#txt{font-size:16px;min-height:2.4em;line-height:1.45}#choices{top:8px;transform:translateX(-50%);gap:6px}#choices .btn{padding:7px 14px;font-size:15px}#mini{width:96px;height:80px}#card .know{font-size:15px;margin:6px 0}#card canvas{width:56px;height:56px}#cert ul{font-size:13px;margin:4px 0}#cert h1{font-size:28px}}
+@media (max-height:520px){.club .role{font-size:11px}.club canvas{width:36px;height:48px}.club .sk{display:none}#clubs .ct{font-size:20px}#clubs .cs{display:none}#clubgrid{max-height:70vh}#emb{width:44px;height:44px}#logo .sch{margin:3px auto;font-size:13px}.act{width:64px;height:64px;font-size:24px}.act.mag{width:54px;height:54px;font-size:20px;margin-bottom:36px}#stats{padding:3px 8px;gap:6px}#stats .lv b{font-size:18px}#stats .pw{font-size:12px}#bossbar .nm{font-size:14px}#fact{bottom:84px;font-size:14px}#lvup h2{font-size:20px}#logo .l1{font-size:46px}#logo .l2{font-size:15px;margin-top:6px}#title{gap:8px}#pick canvas{width:48px;height:64px}#pick .pickimg{height:96px}#pick .btn{padding:6px 14px}#dlg{min-height:92px;padding:8px 12px;bottom:6px;gap:10px}#por{width:68px;height:68px}#name{margin-bottom:4px}#txt{font-size:16px;min-height:2.4em;line-height:1.45}#choices{top:8px;transform:translateX(-50%);gap:6px}#choices .btn{padding:7px 14px;font-size:15px}#mini{width:96px;height:80px}#card .know{font-size:15px;margin:6px 0}#card canvas{width:56px;height:56px}#cert ul{font-size:13px;margin:4px 0}#cert h1{font-size:28px}}
 @media (max-width:820px){#clubgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){#stats .bars{width:90px}#mini{width:108px;height:90px}#por,#porimg{width:76px;height:76px}#dlg{min-height:118px;padding:10px}#badges canvas{width:26px;height:26px}}
 #cgtabs .btn.cglock{opacity:.55;filter:grayscale(1)}.cglocked{text-align:center;padding:48px 16px;font-size:20px;line-height:1.8;color:#ddd}.cglocked small{color:#aaa;font-size:15px}
@@ -231,8 +232,8 @@ body.cut #keyhint,body.touch #keyhint{display:none}
   <div id="logo"><img id="emb" alt="龍山國小校徽"><div class="sch">桃園市龍山國小</div><div class="l1">校園安全小勇士</div><div class="l2">✦ 反毒・反霸凌・交通安全・法治・性平 ✦</div></div>
   <div id="loadmsg">載入中……</div>
   <div id="pick" class="hide">
-    <button class="btn" data-g="b"><canvas width="72" height="96" id="pb"></canvas>我是男生</button>
-    <button class="btn" data-g="g"><canvas width="72" height="96" id="pg"></canvas>我是女生</button>
+    <button class="btn" data-g="b"><canvas width="72" height="96" id="pb"></canvas><img class="pickimg" src="avatars/pick_b.webp" alt="" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()">我是男生</button>
+    <button class="btn" data-g="g"><canvas width="72" height="96" id="pg"></canvas><img class="pickimg" src="avatars/pick_g.webp" alt="" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()">我是女生</button>
   </div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn hide" id="bGallery2">📖 十五章劇情圖鑑</button><button class="btn hide" id="bVoice2">🔊 語音設定</button></div>
   <div id="navhint">⌨️ 方向鍵＋空白鍵 確定　🎮 搖桿 Y 確定</div>
