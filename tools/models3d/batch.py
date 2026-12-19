@@ -109,7 +109,7 @@ def main(src, dst, only=None):
                 print('  side', id_, 'L' if side_faces_left(V)[0] else 'R', flush=True)
                 if only and id_ not in only and key not in only: continue
                 if folder == 'mobs':
-                    M = build(V, 1.0, name='mob_' + id_, ny=120, target_tris=4000, tex=512, float_up=FLOAT_MOB.get(id_, 0), side_left=SIDE_OVERRIDE.get('mob_' + id_))
+                    M = build(V, 1.0, name='mob_' + id_, ny=140, target_tris=5000, tex=768, float_up=FLOAT_MOB.get(id_, 0), side_left=SIDE_OVERRIDE.get('mob_' + id_))
                     r = export(M, os.path.join(dst, 'mobs', id_ + '.glb'))
                 else:
                     M = build(V, PROP_H[id_], name='prop_' + id_, ny=100, target_tris=900, tex=256, side_left=SIDE_OVERRIDE.get('prop_' + id_))
@@ -119,11 +119,11 @@ def main(src, dst, only=None):
         if only and key not in only: continue
         im, V = split_thirds(f)
         if kind == 'boss':
-            M = build(V, BOSS_H, name='boss_' + key, ny=170, target_tris=8000, tex=1024, float_up=FLOAT_BOSS.get(key, 0), side_left=SIDE_OVERRIDE.get('boss_' + key))
+            M = build(V, BOSS_H, name='boss_' + key, ny=210, target_tris=11000, tex=1024, float_up=FLOAT_BOSS.get(key, 0), side_left=SIDE_OVERRIDE.get('boss_' + key))
             r = export(M, os.path.join(dst, 'bosses', key + '.glb')); rep['bosses/' + key] = r
         else:
             folder = 'spirits' if key in ('angel', 'devil') else 'chars'
-            M = build(V, HEIGHT[key] * K, name=key, ny=170, target_tris=6000, tex=1024, p=2.4)
+            M = build(V, HEIGHT[key] * K, name=key, ny=210, target_tris=10000, tex=1024, p=2.4)
             r = export(M, os.path.join(dst, folder, key + '.glb')); rep[folder + '/' + key] = r
         print(key, r, flush=True)
     return rep

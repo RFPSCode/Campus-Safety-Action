@@ -47,8 +47,14 @@ def carve(F, S, B, p=2.4, limb=0.45, limb_k=1.25):
             continue
         cx, rx = interval_maps(f, nx)
         cz, rz = interval_maps(S[y], nz)
+        # 側視同一列有好幾段（馬尾、背包、尾巴跟頭／身體分開）：只有最大段用整個寬度，
+        # 其他段做成跟自己厚度差不多寬的圓柱，不會長出一片和頭一樣寬的板子
+        ivs = intervals(S[y]); main = np.zeros(nz, bool)
+        if ivs:
+            a, b = max(ivs, key=lambda t: t[1] - t[0]); main[a:b] = True
         X = np.arange(nx)[:, None]; Z = np.arange(nz)[None, :]
         RX = rx[:, None]; RZ = rz[None, :]
+        RX = np.where(main[None, :], RX, np.minimum(RX, RZ * 1.3))
         RZe = np.where(RX < limb * RZ, np.minimum(RZ, RX * limb_k), RZ)
         val = np.abs((X - cx[:, None]) / RX) ** p + np.abs((Z - cz[None, :]) / RZe) ** p
         ins = (val <= 1.0) & f[:, None] & S[y][None, :]
