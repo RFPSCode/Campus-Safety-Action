@@ -951,13 +951,28 @@ class Actor {
     this.mesh.position.y = bob + (this.talk || 0);
     if (this.model3d) {
       this.model3d.position.y = bob;
-      const targetY = this.dir === 'up' ? Math.PI : (this.dir === 'side' ? (this.flip ? -Math.PI / 2 : Math.PI / 2) : 0);
+      // 原本的特效都改在紙片材質上（受傷閃紅、半透明、被壓扁、倒地），這裡同步到 3D 模型
+      const ms = this.mesh.scale, k3 = this.scale3d || 1;
+      this.model3d.scale.set(k3 * ms.x, k3 * ms.y, k3 * ms.x);
+      this.model3d.rotation.z = this.mesh.rotation.z * 0.9;
+      if (this.mats3d) for (const m of this.mats3d) {
+        m.emissive.copy(this.mat.emissive); m.emissiveIntensity = this.mat.emissiveIntensity;
+        const op = this.mat.transparent ? this.mat.opacity : 1; m.transparent = op < 0.99; m.opacity = op; m.depthWrite = op > 0.6;
+      }
+      // 只有左右兩格的怪物圖（rows=1）不會更新朝向：改用移動方向決定 3D 模型面對哪裡
+      if (this.rows === 1) {
+        const lp = this._lp || (this._lp = this.pos.clone()), dx = this.pos.x - lp.x, dz = this.pos.z - lp.z;
+        const sp = Math.hypot(dx, dz) / Math.max(dt, 1e-3);
+        this.moving3d = sp > 0.25; if (sp > 0.25) this._yaw = Math.atan2(dx, dz);
+        lp.copy(this.pos);
+      }
+      const targetY = this.rows === 1 ? (this._yaw ?? 0) : this.dir === 'up' ? Math.PI : (this.dir === 'side' ? (this.flip ? -Math.PI / 2 : Math.PI / 2) : 0);
       let diff = targetY - this.model3d.rotation.y;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
       this.model3d.rotation.y += diff * Math.min(1, dt * 14);
       if (this.mixer) {
-        const wantClip = this.moving ? 'Walk' : ((this.talk || 0) > 0.005 ? 'Talk' : 'Idle');
+        const wantClip = (this.moving || this.moving3d) ? 'Walk' : ((this.talk || 0) > 0.005 ? 'Talk' : 'Idle');
         if (this.actions && this.actions[wantClip] && this.curAction !== wantClip) {
           if (this.curAction && this.actions[this.curAction]) this.actions[this.curAction].fadeOut(0.18);
           this.actions[wantClip].reset().fadeIn(0.18).play();
@@ -993,28 +1008,87 @@ async function getGltfLoader() {
   }
   return _gltfLoaderPromise;
 }
-async function tryAttach3D(actor, id, kind = 'chars') {
-  await _modelsManifestReady;
-  const list = MODELS_3D_MANIFEST && MODELS_3D_MANIFEST[kind];
-  if (!Array.isArray(list) || !list.includes(id)) return;
-  try {
+// 每個模型只下載一次；同一種怪物出現很多隻時，各自複製一份（骨架、材質各自獨立）
+const _model3dCache = {};
+let _skelUtilsPromise = null;
+function has3D(kind, id) { const l = MODELS_3D_MANIFEST && MODELS_3D_MANIFEST[kind]; return Array.isArray(l) && l.includes(id); }
+function loadModel3D(kind, id) {
+  const key = kind + '/' + id;
+  return _model3dCache[key] || (_model3dCache[key] = (async () => {
+    await _modelsManifestReady;
+    if (!has3D(kind, id)) return null;
     const loader = await getGltfLoader();
     const gltf = await loader.loadAsync(`models/${kind}/${id}.glb`);
-    const root3d = gltf.scene;
-    root3d.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    actor.model3d = root3d;
-    actor.root.add(root3d);
-    actor.mesh.visible = false;
-    if (gltf.animations && gltf.animations.length) {
-      actor.mixer = new THREE.AnimationMixer(root3d);
-      actor.actions = {};
-      for (const clip of gltf.animations) actor.actions[clip.name] = actor.mixer.clipAction(clip);
-      const initClip = actor.actions.Idle ? 'Idle' : gltf.animations[0].name;
-      actor.actions[initClip].play();
-      actor.curAction = initClip;
-    }
-  } catch (err) {
-    console.warn(`[3D Model] 無法載入 models/${kind}/${id}.glb，改用 2D 精靈：`, err);
+    gltf.scene.traverse(o => {
+      if (!o.isMesh) return;
+      o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
+      const m = o.material;
+      // 和 HD-2D 紙片角色一樣：貼圖本身帶一點自發光，在陰影裡也看得清楚
+      m.emissive = new THREE.Color('#ffffff'); m.emissiveMap = m.map; m.emissiveIntensity = 0.28; m.roughness = 1; m.metalness = 0;
+    });
+    return gltf;
+  })().catch(err => { console.warn(`[3D Model] 無法載入 models/${kind}/${id}.glb，改用 2D 精靈：`, err); return null; }));
+}
+async function instModel3D(gltf) {
+  if (!_skelUtilsPromise) _skelUtilsPromise = import('three/addons/utils/SkeletonUtils.js');
+  const { clone } = await _skelUtilsPromise;
+  const root = clone(gltf.scene), mats = [];
+  root.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); mats.push(o.material); } });
+  return { root, mats };
+}
+async function tryAttach3D(actor, id, kind = 'chars', scale = 1) {
+  const gltf = await loadModel3D(kind, id);
+  if (!gltf || actor.dead3d) return;
+  const { root, mats } = await instModel3D(gltf);
+  if (actor.dead3d) return;
+  actor.model3d = root; actor.mats3d = mats; actor.scale3d = scale;
+  root.scale.setScalar(scale);
+  actor.root.add(root);
+  actor.mesh.visible = false;
+  if (gltf.animations && gltf.animations.length) {
+    actor.mixer = new THREE.AnimationMixer(root);
+    actor.actions = {};
+    for (const clip of gltf.animations) actor.actions[clip.name] = actor.mixer.clipAction(clip);
+    const initClip = actor.actions.Idle ? 'Idle' : gltf.animations[0].name;
+    actor.actions[initClip].play();
+    actor.curAction = initClip;
+  }
+}
+// ---- 道具、投射物：程式裡還是用原本的 Sprite 做邏輯（位置、大小、淡出），畫面上換成 3D 模型 ----
+const PROP3D = [];
+const PROP3D_OF = { bball: 'bball', soccer: 'soccer', cap: 'cap', mic: 'mic', hammer: 'hammer', brick: 'brick', tower: 'tower', brush: 'brush', fruit: 'fruit',
+  b_candy: 'popmine', b_lolli: 'lolli', b_packet: 'packet', b_cups: 'cups', b_jelly: 'jelly', b_puff: 'puff', b_bubble: 'bubble', b_pillp: 'pillp', b_ice: 'ice',
+  b_fistp: 'fistp', b_whisp: 'whisp', b_orb: 'orb', b_car: 'car', b_carL: 'car', b_hand: 'hand', b_coin: 'coin' };
+function attachProp3D(sprite, key, opt = {}) {
+  const id = PROP3D_OF[key]; if (!id || !sprite) return sprite;
+  if (opt.bullet && GFX.tier === 'low') return sprite;   // 低畫質：大量子彈維持 2D，避免卡頓
+  loadModel3D('props', id).then(async g => {
+    if (!g || !sprite.parent) return;
+    const { root, mats } = await instModel3D(g);
+    if (!sprite.parent) return;
+    const box = new THREE.Box3().setFromObject(root), h = Math.max(box.max.y - box.min.y, 0.01);
+    const base = sprite.scale.x;
+    sprite.material.colorWrite = false; sprite.material.depthWrite = false;
+    scene.add(root);
+    PROP3D.push({ s: sprite, root, mats, base, k: (opt.k || 1) / h, yaw: opt.yaw, spinY: 0, last: sprite.position.clone(), ground: opt.ground, off: (box.max.y + box.min.y) / 2 });
+  });
+  return sprite;
+}
+function syncProps3D(dt) {
+  for (let i = PROP3D.length - 1; i >= 0; i--) {
+    const p = PROP3D[i], s = p.s;
+    if (!s.parent) { scene.remove(p.root); for (const m of p.mats) m.dispose(); PROP3D.splice(i, 1); continue; }
+    const sc = s.scale.x * p.k;
+    p.root.scale.setScalar(sc);
+    p.root.position.copy(s.position); if (p.ground) p.root.position.y -= s.scale.y / 2; else p.root.position.y -= p.off * sc;
+    p.root.visible = s.visible && s.material.opacity > 0.02;
+    const dx = s.position.x - p.last.x, dz = s.position.z - p.last.z;
+    if (dx * dx + dz * dz > 1e-6) p.yaw = Math.atan2(dx, dz);
+    p.last.copy(s.position);
+    if (s.material.rotation) p.spinY = -s.material.rotation;
+    p.root.rotation.set(0, (p.yaw || 0) + p.spinY, 0);
+    const op = s.material.opacity, col = s.material.color;
+    for (const m of p.mats) { m.transparent = op < 0.99; m.opacity = op; m.emissiveIntensity = 0.3 + 0.25 * Math.max(0, Math.max(col.r, col.g, col.b) - 1); }
   }
 }
 function makeHuman(id, x, z) { const P = PAL[id]; const a = new Actor(humanAtlas(P), { scale: P.adult ? 1.22 : 1 }); a.pos.set(x, 0, z); actors[id] = a; a.modelId = id; tryAttach3D(a, id, 'chars'); return a; }
@@ -1040,6 +1114,7 @@ function haloSprite(col) {
   sp.scale.set(1.5, 1.5, 1); sp.renderOrder = -1; sp.visible = false; scene.add(sp); return sp;
 }
 devil.halo = haloSprite('#9b5bff'); angel.halo = haloSprite('#fff2b0');
+tryAttach3D(devil, 'devil', 'spirits'); tryAttach3D(angel, 'angel', 'spirits');
 const angelLight = new THREE.PointLight('#bfe2ff', 0, 5); scene.add(angelLight);
 const devilLight = new THREE.PointLight('#b46bff', 0, 5); scene.add(devilLight);
 // 道具（飄在 NPC 旁）
@@ -1125,7 +1200,9 @@ function blur(a, b, w, h, k) { matBlur.uniforms.dir.value.set(k / w, 0); pass(ma
 let POST = 'full';   // full：景深 2 次＋光暈 2 次模糊；lite：各 1 次；min：每 2 幀才更新一次、各 1 次
 let postN = 0;
 let shadowN = 0;
+let _p3dT = performance.now();
 function renderFrame() {
+  { const t = performance.now(); syncProps3D(Math.min(0.1, (t - _p3dT) / 1000)); _p3dT = t; }
   if (renderer.shadowMap.enabled) { renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = GFX.tier === 'high' || (shadowN++ & 1) === 0; }   // 中畫質：陰影每兩幀更新一次
   renderer.setRenderTarget(rtMain); renderer.render(scene, camera);
   const w = rtA.width, h = rtA.height;

@@ -1,0 +1,236 @@
+"""三視圖（前、側、背）→ 有貼圖、有骨架動畫的 3D 模型（.glb）。
+
+做法：
+1. 去背得到三張遮罩，對齊腳底、用同一個比例。
+2. 「視覺外殼」雕刻：一個體素要同時落在前視、側視、背視的剪影裡才保留；
+   每一層再用橢圓截面修圓，讓頭、身體、四肢是圓的而不是方的。
+3. Marching cubes 取表面、平滑、減面。
+4. 每個三角形依法線方向挑前／側／背其中一張圖投影當貼圖（三張圖拼成一張貼圖）。
+5. 綁骨架（人物：髖、脊椎、頭、左右腳、左右手；怪物：身體），做 Idle / Walk / Talk 動畫。
+"""
+import numpy as np, cv2, io
+from scipy import ndimage as ndi
+from skimage import measure
+import fast_simplification
+from gltf import GLB
+
+# ---------------------------------------------------------------- 視圖準備
+def crop_view(im, mask, box):
+    x0, y0, x1, y1 = box
+    return im[y0:y1, x0:x1].copy(), mask[y0:y1, x0:x1].copy()
+
+def bbox(m):
+    ys, xs = np.nonzero(m)
+    return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+
+def intervals(row):
+    """一列布林 → [(起, 迄)] 連續區段。"""
+    d = np.diff(np.concatenate([[0], row.astype(np.int8), [0]]))
+    s = np.nonzero(d == 1)[0]; e = np.nonzero(d == -1)[0]
+    return list(zip(s, e))
+
+def interval_maps(row, n):
+    """每個位置所在區段的中心、半寬（不在區段內為 nan）。"""
+    c = np.full(n, np.nan); r = np.full(n, np.nan)
+    for s, e in intervals(row):
+        c[s:e] = (s + e - 1) / 2; r[s:e] = max(0.5, (e - s) / 2)
+    return c, r
+
+# ---------------------------------------------------------------- 雕刻
+def carve(F, S, B, p=2.4, limb=0.45, limb_k=1.25):
+    """F、B：(ny, nx) 前／背（背已左右翻回前視座標）；S：(ny, nz) 側視。回傳 (nx, ny, nz) 佔據量。"""
+    ny, nx = F.shape; nz = S.shape[1]
+    vol = np.zeros((nx, ny, nz), np.float32)
+    for y in range(ny):
+        f = F[y] & B[y]
+        if not f.any() or not S[y].any():
+            continue
+        cx, rx = interval_maps(f, nx)
+        cz, rz = interval_maps(S[y], nz)
+        X = np.arange(nx)[:, None]; Z = np.arange(nz)[None, :]
+        RX = rx[:, None]; RZ = rz[None, :]
+        RZe = np.where(RX < limb * RZ, np.minimum(RZ, RX * limb_k), RZ)
+        val = np.abs((X - cx[:, None]) / RX) ** p + np.abs((Z - cz[None, :]) / RZe) ** p
+        ins = (val <= 1.0) & f[:, None] & S[y][None, :]
+        vol[:, y, :] = np.where(np.isnan(val), 0, ins)
+    return vol
+
+# ---------------------------------------------------------------- 主流程
+def prep(img, m, Hpx, pad):
+    """把一張視圖放到統一高度的畫布上：腳底（遮罩下緣）對齊，水平以外框中心為中心。"""
+    x0, y0, x1, y1 = bbox(m)
+    top = y1 - Hpx
+    X0, X1, Y0, Y1 = x0 - pad, x1 + pad, top - pad, y1 + pad
+    H, W = m.shape
+    cm = np.zeros((Y1 - Y0, X1 - X0), bool); ci = np.zeros((Y1 - Y0, X1 - X0, 3), np.uint8)
+    sy0, sy1, sx0, sx1 = max(Y0, 0), min(Y1, H), max(X0, 0), min(X1, W)
+    cm[sy0 - Y0:sy1 - Y0, sx0 - X0:sx1 - X0] = m[sy0:sy1, sx0:sx1]
+    ci[sy0 - Y0:sy1 - Y0, sx0 - X0:sx1 - X0] = img[sy0:sy1, sx0:sx1]
+    return ci, cm, (x0 + x1) / 2 - X0
+
+def build(views, height_m, rig='human', name='model', target_tris=7000, ny=150, tex=1024, float_up=0.0, p=2.4, side_left=None):
+    """views: dict front/side/back → (rgb, mask)。回傳網格、貼圖等資料。
+    側視圖統一成「臉朝左」；朝右的自動左右翻轉（side_left 可強制指定）。"""
+    if side_left is None:
+        side_left, _ = side_faces_left(views)
+    if not side_left:
+        si, sm = views['side']
+        views = dict(views, side=(si[:, ::-1].copy(), sm[:, ::-1].copy()))
+    Hpx = max(bbox(v[1])[3] - bbox(v[1])[1] for v in views.values())
+    s = ny / Hpx
+    pad = int(3 / s) + 2
+    V = {k: prep(*views[k], Hpx, pad) for k in ('front', 'side', 'back')}
+    Hc = V['front'][1].shape[0]
+
+    def down(m):
+        h, w = m.shape
+        return cv2.resize(m.astype(np.float32), (max(1, round(w * s)), max(1, round(h * s))), interpolation=cv2.INTER_AREA)[::-1] > 0.5
+    Fd, Sd, Bd = (down(V[k][1]) for k in ('front', 'side', 'back'))
+    nyv = min(Fd.shape[0], Sd.shape[0], Bd.shape[0])
+    Fd, Sd, Bd = Fd[:nyv], Sd[:nyv], Bd[:nyv]
+    cxF = V['front'][2] * s; cxB = V['back'][2] * s; cxS = V['side'][2] * s
+    nx = Fd.shape[1]
+    # 背視：世界 x = cxB - 欄 → 轉到前視欄位
+    Bal = np.zeros_like(Fd)
+    for i in range(nx):
+        c = int(round(cxB - (i - cxF)))
+        if 0 <= c < Bd.shape[1]:
+            Bal[:, i] = Bd[:, c]
+    Bal |= ~Fd
+    # 側視：欄 c 往右 = -z；z 索引 k = nS-1-c
+    nS = Sd.shape[1]
+    Sz = Sd[:, ::-1]
+    czv = nS - 1 - cxS
+    vol = carve(Fd, Sz, Bal, p=p)
+    vol = np.pad(vol, 2)
+    vol = ndi.gaussian_filter(vol, 1.0)
+    verts, faces, _, _ = measure.marching_cubes(vol, 0.5)
+    verts -= 2
+    verts, faces = drop_islands(verts, faces)
+    red = 1 - min(1.0, target_tris / max(1, len(faces)))
+    if red > 0.02:
+        verts, faces = fast_simplification.simplify(verts.astype(np.float32), faces.astype(np.int32), red)
+    verts = verts.astype(np.float64); faces = faces.astype(np.int64)
+    X = verts[:, 0] - cxF; Y = verts[:, 1]; Z = verts[:, 2] - czv
+    y0 = Y.min(); k = height_m / (Y.max() - y0)
+    P = np.stack([X * k, (Y - y0) * k + float_up, Z * k], 1)
+
+    # ---------- 展 UV ＋ 烘焙貼圖：每個貼圖像素依法線方向混合前／側／背三張圖
+    import xatlas
+    Nv = smooth_normals(P, faces)
+    vmap, idx, uvs = xatlas.parametrize(P.astype(np.float32), faces.astype(np.uint32))
+    P2, N2 = P[vmap], Nv[vmap]
+    VX, VY, VZ = X[vmap], Y[vmap], Z[vmap]
+    T = tex
+    pos, nrm, filled = raster_uv(uvs, idx, np.stack([VX, VY, VZ], 1), N2, T)
+    crops = [bleed(V[kk][0], ndi.binary_erosion(V[kk][1], iterations=1)) for kk in ('front', 'side', 'back')]
+    q = pos[filled]; nn = nrm[filled]
+    nn /= np.linalg.norm(nn, axis=1, keepdims=True) + 1e-9
+    row = Hc - q[:, 1] / s
+    cols = [(q[:, 0] + cxF) / s, (nS - 1 - (q[:, 2] + czv)) / s, (cxB - q[:, 0]) / s]
+    # 斜看的那一面會拉長、碰到輪廓線：往物體內側偏一點取樣
+    inset = 0.006 * Hc
+    offs_c = [-nn[:, 0] * inset, nn[:, 2] * inset, nn[:, 0] * inset]
+    wts = np.stack([np.clip((nn[:, 2] + 0.45) / 1.45, 0, 1), np.abs(nn[:, 0]) * 0.7, np.clip((0.45 - nn[:, 2]) / 1.45, 0, 1) * 0.97], 1) ** 6 + 1e-5
+    wts /= wts.sum(1, keepdims=True)
+    acc = np.zeros((len(q), 3))
+    for w in range(3):
+        smp = sample(crops[w], cols[w] + offs_c[w], row + np.clip(nn[:, 1], 0, 1) ** 2 * 0.035 * Hc - np.clip(-nn[:, 1], 0, 1) ** 2 * 0.03 * Hc + nn[:, 1] * inset)
+        acc += smp * wts[:, w:w + 1]
+    img = np.zeros((T, T, 3), np.uint8)
+    img[filled] = np.clip(acc, 0, 255).astype(np.uint8)
+    img = bleed(img, filled)
+    return dict(P=P2.astype(np.float32), N=N2.astype(np.float32), UV=uvs.astype(np.float32), F=idx.astype(np.uint32), atlas=img,
+                height=height_m, name=name, rig=rig, Fd=Fd, k=k, cxF=cxF, y0=y0, float_up=float_up)
+
+def sample(img, x, y):
+    n = len(x); m = -(-n // 1024) * 1024
+    mx = np.zeros(m, np.float32); my = np.zeros(m, np.float32); mx[:n] = x; my[:n] = y
+    out = cv2.remap(img, mx.reshape(-1, 1024), my.reshape(-1, 1024), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    return out.reshape(-1, 3)[:n].astype(np.float64)
+
+def drop_islands(V, F, keep=0.03):
+    """刪掉很小的漂浮碎片（煙霧邊緣、星星）。"""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    n = len(V)
+    e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]])
+    g = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n))
+    nc, lab = connected_components(g, directed=False)
+    if nc <= 1: return V, F
+    fl = lab[F[:, 0]]
+    cnt = np.bincount(fl, minlength=nc)
+    ok = cnt >= keep * cnt.max()
+    F2 = F[ok[fl]]
+    used = np.unique(F2); remap = -np.ones(n, np.int64); remap[used] = np.arange(len(used))
+    return V[used], remap[F2]
+
+def smooth_normals(P, F):
+    acc = np.zeros_like(P)
+    fn = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]])
+    for i in range(3): np.add.at(acc, F[:, i], fn)
+    return acc / (np.linalg.norm(acc, axis=1, keepdims=True) + 1e-12)
+
+def raster_uv(uvs, idx, attr, nrm, T):
+    """在 UV 空間把三角形畫出來，內插每個貼圖像素的 3D 座標與法線。"""
+    pos = np.zeros((T, T, 3)); nm = np.zeros((T, T, 3)); filled = np.zeros((T, T), bool)
+    U = uvs * T
+    for f in idx:
+        a, b, c = U[f]
+        x0, x1 = int(np.floor(min(a[0], b[0], c[0]) - 1)), int(np.ceil(max(a[0], b[0], c[0]) + 1))
+        y0, y1 = int(np.floor(min(a[1], b[1], c[1]) - 1)), int(np.ceil(max(a[1], b[1], c[1]) + 1))
+        x0, y0 = max(x0, 0), max(y0, 0); x1, y1 = min(x1, T), min(y1, T)
+        if x1 <= x0 or y1 <= y0: continue
+        gx, gy = np.meshgrid(np.arange(x0, x1) + 0.5, np.arange(y0, y1) + 0.5)
+        d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+        if abs(d) < 1e-12: continue
+        l1 = ((b[1] - c[1]) * (gx - c[0]) + (c[0] - b[0]) * (gy - c[1])) / d
+        l2 = ((c[1] - a[1]) * (gx - c[0]) + (a[0] - c[0]) * (gy - c[1])) / d
+        l3 = 1 - l1 - l2
+        e = -0.02
+        ins = (l1 >= e) & (l2 >= e) & (l3 >= e)
+        if not ins.any(): continue
+        L = np.stack([l1[ins], l2[ins], l3[ins]], 1)
+        yy, xx = np.nonzero(ins); yy += y0; xx += x0
+        pos[yy, xx] = L @ attr[f]; nm[yy, xx] = L @ nrm[f]; filled[yy, xx] = True
+    return pos, nm, filled
+
+def vertex_normals(P, Fc, vid):
+    """以原始頂點（vid）合併計算平滑法線，避免換視圖的接縫出現硬邊。"""
+    nV = vid.max() + 1
+    acc = np.zeros((nV, 3))
+    v0, v1, v2 = P[Fc[:, 0]], P[Fc[:, 1]], P[Fc[:, 2]]
+    fn = np.cross(v1 - v0, v2 - v0)
+    for i in range(3):
+        np.add.at(acc, vid[Fc[:, i]], fn)
+    acc /= np.linalg.norm(acc, axis=1, keepdims=True) + 1e-12
+    return acc[vid]
+
+def bleed(img, m):
+    """背景像素用最近的前景顏色補滿，避免貼圖邊緣出現背景色。"""
+    if not m.any():
+        return img
+    _, (iy, ix) = ndi.distance_transform_edt(~m, return_indices=True)
+    return img[iy, ix]
+
+def side_faces_left(views):
+    """側視圖的臉朝左（True）還是朝右？比較側視左右邊緣的顏色和前視／背視中線的顏色。"""
+    (fi, fm), (si, sm), (bi, bm) = views['front'], views['side'], views['back']
+    fb, sb, bb = bbox(fm), bbox(sm), bbox(bm)
+    H = sb[3] - sb[1]; inset = max(3, int(0.012 * H))
+    cF = (fb[0] + fb[2]) // 2; cB = (bb[0] + bb[2]) // 2
+    dL = dR = 0.0; n = 0
+    for t in np.linspace(0.05, 0.95, 40):
+        ys = int(sb[1] + t * H)
+        yf = int(fb[3] - (sb[3] - ys)); yb = int(bb[3] - (sb[3] - ys))
+        if not (0 <= yf < fm.shape[0] and 0 <= yb < bm.shape[0]): continue
+        xs = np.nonzero(sm[ys])[0]
+        if len(xs) < 2 * inset + 2 or not fm[yf, cF] or not bm[yb, cB]: continue
+        lc = si[ys, xs[0] + inset:xs[0] + 2 * inset].astype(float).mean(0)
+        rc = si[ys, xs[-1] - 2 * inset:xs[-1] - inset].astype(float).mean(0)
+        f = fi[yf, cF - inset:cF + inset].astype(float).mean(0)
+        b = bi[yb, cB - inset:cB + inset].astype(float).mean(0)
+        dL += np.linalg.norm(lc - f) + np.linalg.norm(rc - b)
+        dR += np.linalg.norm(rc - f) + np.linalg.norm(lc - b)
+        n += 1
+    return dL <= dR, (dL / max(n, 1), dR / max(n, 1))

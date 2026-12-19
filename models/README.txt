@@ -1,9 +1,12 @@
-《龍山國小 校園安全小勇士》Blender 3D 模型匯入目錄（models/）
-================================================================
-1. 將 Blender 匯出的 glTF 2.0 二進位檔（.glb）放入對應資料夾：
-   - 人類角色與精靈：models/chars/{id}.glb  （例：models/chars/me_b.glb、models/chars/teacher.glb）
-   - 魔王角色：models/bosses/{kind}.glb     （例：models/bosses/candy.glb、models/bosses/vape.glb）
-2. 編輯 models/manifest.json，將對應 ID 加入 "chars" 或 "bosses" 陣列中：
-   例如："chars": ["me_b", "me_g", "teacher"]
-3. 遊戲啟動後會自動載入該 .glb 並隱藏原本的 2D 紙片角色，同時驅動 Idle / Walk / Talk 動畫。
-4. 完整 Blender 尺度、骨架、材質與匯出參數請參考設定集《campus-safety-chibi-bible.html》第六節。
+《龍山國小 校園安全小勇士》3D 模型目錄（models/）
+================================================
+所有模型由三視圖素材包自動重建（工具與說明：tools/models3d/README.md）。
+
+  chars/    人物 42 位（{id}.glb，id 同遊戲裡的人物 id，例如 me_b、teacher）
+  spirits/  小光天使 angel、毒毒魔 devil
+  bosses/   魔王 14 隻（{魔王種類}.glb，例如 king、candy、vape）
+  mobs/     小怪 13 種（同魔王種類名稱）
+  props/    道具與投射物 24 種（社團武器、積木砲台、魔王子彈、健康蘋果）
+
+manifest.json 列出各類要啟用 3D 的 id。遊戲啟動後自動載入；載入前或載入失敗時維持原本的 2D 紙片角色。
+人物、魔王、小怪內建 Idle／Walk／Talk 三段動畫。

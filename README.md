@@ -16,7 +16,7 @@
 - `music/`：背景音樂
 - `story_cg/`：劇情插圖（CG）
 - `avatars/`：角色對話頭像（`角色ID.webp`，沒有圖的角色自動用像素頭像）
-- `models/`：Blender 匯出的 3D 模型（.glb）放置處，說明見 `models/README.txt`
+- `models/`：依三視圖重建的 3D 模型（人物、精靈、魔王、小怪、道具共 95 個 .glb），說明見 `models/README.txt`
 - `voice/`：放語音工作室匯出的 `all.txt`、`map.txt`（沒有放時會用瀏覽器的電腦語音）
 
 把整個資料夾放到任何網頁伺服器（例如 GitHub Pages，從 main 分支根目錄發布）即可。直接用 `file://` 開啟時，音樂與語音檔可能因瀏覽器安全限制無法載入。
@@ -32,6 +32,7 @@
 | `src/teacher.html` | 教師控制台原始檔 |
 | `tools/build.js` | 打包程式 |
 | `tools/sprites/` | 人物像素圖產生器（見該資料夾 README.txt） |
+| `tools/models3d/` | 三視圖 → 3D 模型（.glb）重建工具（見該資料夾 README.md） |
 
 ```bash
 node tools/build.js        # 產生 dist/index.html、dist/teacher.html 與語音專案檔

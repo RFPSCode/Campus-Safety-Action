@@ -348,6 +348,7 @@ let boss = null, bossRes = null, spawnT = 2, shake = 0;
 function spawnEnemy(kind, x, z, lv, tier, bdef) {
   const a = new Actor(atlasOf(kind, !!bdef), { cols: 2, rows: 1, h: bdef ? 2.7 : 0.9 + tier * 0.1, glow: 0.35 });
   a.pos.set(x, 0, z); if (bdef) a.shadow.scale.setScalar(2.4);
+  tryAttach3D(a, kind, bdef ? 'bosses' : 'mobs', bdef ? 1 : (0.9 + tier * 0.1) * 0.95);
   const e = { a, kind, tier, boss: bdef || null, hpMax: bdef ? bdef.hp : Math.round((20 + 8 * lv) * [1, 1.45, 2, 2.6][tier - 1]),
     xp: bdef ? 0 : Math.round((4 + 1.5 * lv) * [1, 1.4, 1.9, 2.6][tier - 1]), dmg: bdef ? bdef.dmg : Math.round((4 + 1.6 * lv) * [1, 1.2, 1.4, 1.6][tier - 1]),
     spd: bdef ? bdef.spd : 1.25 + tier * 0.15, t: Math.random() * 3, wt: 0, wx: 0, wz: 0, kb: [0, 0], flash: 0, shoot: 1.5 + Math.random() * 2, dash: 1 + Math.random() * 2, dashT: 0, cdT: 1.6, mi: 0, charge: 0, spin: 0 };
@@ -358,7 +359,7 @@ function spawnEnemy(kind, x, z, lv, tier, bdef) {
   bg.renderOrder = 20; fg.renderOrder = 21; bar.add(bg, fg); bar.position.y = a.mesh.geometry.parameters.height + 0.15; bar.rotation.x = -0.6; bar.visible = false; a.root.add(bar); e.bar = bar; e.fg = fg;
   enemies.push(e); return e;
 }
-function removeEnemy(e) { const i = enemies.indexOf(e); if (i >= 0) enemies.splice(i, 1); if (e.rec) { scene.remove(e.rec); e.rec = null; } if (e.stars) { for (const s of e.stars) { scene.remove(s); s.material.dispose(); } e.stars = null; } scene.remove(e.a.root); e.a.tex.dispose(); e.a.mat.dispose(); }
+function removeEnemy(e) { const i = enemies.indexOf(e); if (i >= 0) enemies.splice(i, 1); e.a.dead3d = true; if (e.a.mats3d) for (const m of e.a.mats3d) m.dispose(); if (e.rec) { scene.remove(e.rec); e.rec = null; } if (e.stars) { for (const s of e.stars) { scene.remove(s); s.material.dispose(); } e.stars = null; } scene.remove(e.a.root); e.a.tex.dispose(); e.a.mat.dispose(); }
 function clearEnemies(poof) { clearTurrets(); for (const e of [...enemies]) { if (poof) burst(e.a.pos.x, 0.6, e.a.pos.z, ['#9b5bff', '#ffffff'], 14, 1, .5, 0); removeEnemy(e); } for (const b of bullets) scene.remove(b.s); bullets.length = 0; for (const z of zones) { scene.remove(z.ring, z.disc); } zones.length = 0; }
 function killEnemy(e) {
   burst(e.a.pos.x, 0.8, e.a.pos.z, [BCOL[e.kind], '#ffffff', '#ffe28a'], e.boss ? 200 : 36, e.boss ? 4 : 2.2, e.boss ? 1.6 : 0.7, -1.5);
@@ -372,7 +373,7 @@ let factT = null;
 function showFact(kind) { const f = $('#fact'); f.innerHTML = `📘 <b>${MINFO[kind].name}</b>：${MINFO[kind].fact}`; f.classList.remove('hide'); clearTimeout(factT); factT = setTimeout(() => f.classList.add('hide'), 5000); }
 // 健康補給（水果）
 const fruitTex = (() => { const c = cvs(12, 12), g = c.getContext('2d'); g.fillStyle = '#e8343f'; g.fillRect(2, 3, 8, 8); g.fillRect(1, 4, 10, 6); g.fillStyle = '#5fbf4a'; g.fillRect(6, 0, 3, 2); g.fillStyle = '#7a4a20'; g.fillRect(5, 1, 1, 3); g.fillStyle = '#fff'; g.fillRect(3, 4, 2, 2); return ptex(polish(c)); })();
-function addDrop(x, z) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: fruitTex, color: new THREE.Color('#ffffff').multiplyScalar(1.3) })); s.scale.set(0.45, 0.45, 1); s.position.set(x, 0.4, z); scene.add(s); drops.push({ s, t: 0 }); }
+function addDrop(x, z) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: fruitTex, color: new THREE.Color('#ffffff').multiplyScalar(1.3) })); s.scale.set(0.45, 0.45, 1); s.position.set(x, 0.4, z); scene.add(s); attachProp3D(s, 'fruit'); drops.push({ s, t: 0 }); }
 // 傷害數字
 function dmgNum(x, y, z, txt, col, big) { _pv.set(x, y, z).project(camera); if (_pv.z > 1) return; const d = document.createElement('div'); d.className = 'dn' + (big ? ' big' : ''); d.textContent = txt; d.style.color = col; d.style.left = ((_pv.x + 1) / 2 * innerWidth + (Math.random() - .5) * 20) + 'px'; d.style.top = ((1 - _pv.y) / 2 * innerHeight) + 'px'; $('#dmg').appendChild(d); setTimeout(() => d.remove(), 820); }
 // 子彈
@@ -427,7 +428,8 @@ function drawShot(kind) {
   return polish(c);
 }
 for (const k of ['candy', 'lolli', 'packet', 'puff', 'bubble', 'pillp', 'ice', 'fistp', 'whisp', 'orb', 'car', 'carL', 'hand', 'coin', 'note']) WTEX['b_' + k] = ptex(drawShot(k));
-function wSprite(kind, size, glow = 1.15) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: WTEX[kind], color: new THREE.Color('#ffffff').multiplyScalar(glow), alphaTest: 0.4, fog: false })); s.scale.set(size, size, 1); scene.add(s); return s; }
+WTEX.b_cups = WTEX.b_packet; WTEX.b_jelly = WTEX.b_bubble;   // 3D 模型有咖啡杯、果凍方塊；沒有 3D 時沿用原本的圖
+function wSprite(kind, size, glow = 1.15) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: WTEX[kind], color: new THREE.Color('#ffffff').multiplyScalar(glow), alphaTest: 0.4, fog: false })); s.scale.set(size, size, 1); scene.add(s); return attachProp3D(s, kind, { ground: kind === 'tower' }); }
 // 手上拿的道具
 let heldS = null;
 let heldShadow = null;
@@ -512,6 +514,7 @@ function fire(x, z, vx, vz, dmg, col, owner, o = {}) {
     if (n >= cap && oldest >= 0) { const b = bullets[oldest]; scene.remove(b.s); b.s.material.dispose(); bullets.splice(oldest, 1); } }
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: o.tex ? WTEX[o.tex] : bulletTex(col), color: new THREE.Color('#ffffff').multiplyScalar(o.tex ? 1.5 : owner === 'p' ? 2.6 : 1.9), depthWrite: false, fog: false, alphaTest: o.tex ? 0.3 : 0 }));
   const sz = o.size || 0.4; s.scale.set(sz, sz, 1); s.position.set(x, 0.8, z); if (o.rot !== undefined) s.material.rotation = o.rot; scene.add(s);
+  if (o.tex) attachProp3D(s, o.tex, { bullet: true });
   const B = { o: owner === 'e' ? o : null, s, vx, vz, dmg, owner, life: o.life || 3.2, r: o.r || 0.3, home: o.home, splash: o.splash || 0, pierce: o.pierce, boom: o.boom, bounce: o.bounce || 0, hop: o.hop, spin: o.spin, puddle: o.puddle, hit: new Set(), t: 0, sp: Math.hypot(vx, vz) }; bullets.push(B); return B;
 }
 function addZone(x, z, r, dmg, owner = 'e', col = '#b6a6d6', opt = {}) {
@@ -1043,7 +1046,7 @@ function raidMove(m) {
         px = x; pz = z; }); break; }
     case 'pour': { const dir = m.s % 2 ? 1 : -1, w = ph > 1 ? 3 : 2; for (let k = 0; k < 34; k++) later(k * 70, () => { for (let j = 0; j < w; j++) { const an = m.a + dir * k * 0.15 + j * 6.283 / w;
         fire(x0, z0, Math.cos(an) * 6, Math.sin(an) * 6, Math.round(D * 0.7), '#6b3a1a', 'e', { size: 0.42, life: 3.2 }); } }); break; }
-    case 'cups': { const n = 6 + ph * 2; for (let i = 0; i < n; i++) { const an = m.a + i / n * 6.283; fire(x0, z0, Math.cos(an) * 5, Math.sin(an) * 5, D, col, 'e', { tex: 'b_packet', size: 0.62, spin: true, life: 7, wallR: R - 0.6, wallN: 3 }); } break; }
+    case 'cups': { const n = 6 + ph * 2; for (let i = 0; i < n; i++) { const an = m.a + i / n * 6.283; fire(x0, z0, Math.cos(an) * 5, Math.sin(an) * 5, D, col, 'e', { tex: 'b_cups', size: 0.62, spin: true, life: 7, wallR: R - 0.6, wallN: 3 }); } break; }
     case 'grind': { shake = 0.25; for (let w = 0; w < 3 + (ph > 1 ? 1 : 0); w++) raidWave(x0, z0, 5.5, m.a + w * 2.2, 1.1 - ph * 0.15, '#ff8a2a', D, w * 0.75); break; }
     // ===== 跳跳糖果凍女王 =====
     case 'hop': { const T = m.T || 1; e.air = { t: 0, T, x0: e.a.pos.x, z0: e.a.pos.z, x1: m.nx, z1: m.nz }; e.tx = m.nx; e.tz = m.nz; osc({ f: 300, f2: 900, d: 0.4, type: 'triangle', v: 0.06 });
@@ -1055,13 +1058,13 @@ function raidMove(m) {
         for (let k = 0; k < 6; k++) { const an = k / 6 * 6.283 + i; fire(sx, sz, Math.cos(an) * 4, Math.sin(an) * 4, Math.round(D * 0.55), col, 'e', { tex: 'b_candy', size: 0.3, life: 1.2, spin: true }); } } }); }); break; }
     case 'jelly': { for (const [cx, cz] of tg.slice(0, 5)) { const n = 22, gap = (rng() * n) | 0;
         for (let i = 0; i < n; i++) { if (i === gap || i === (gap + 1) % n || (ph < 2 && i === (gap + 2) % n)) continue; const an = i / n * 6.283;
-          const b = fire(cx + Math.cos(an) * 4.6, cz + Math.sin(an) * 4.6, 0, 0, D, col, 'e', { tex: 'b_bubble', size: 0.55, life: 3.6, shrink: [cx, cz, 2.4], arm: 0.6 }); b.s.material.color.set(i % 2 ? '#7cf09a' : '#ff6fb0').multiplyScalar(1.5); } } break; }
+          const b = fire(cx + Math.cos(an) * 4.6, cz + Math.sin(an) * 4.6, 0, 0, D, col, 'e', { tex: 'b_jelly', size: 0.55, life: 3.6, shrink: [cx, cz, 2.4], arm: 0.6 }); b.s.material.color.set(i % 2 ? '#7cf09a' : '#ff6fb0').multiplyScalar(1.5); } } break; }
     case 'lollispin': { const arms = 4 + ph, dir = m.s % 2 ? 1 : -1; for (let k = 0; k < 30; k++) later(k * 85, () => { for (let j = 0; j < arms; j++) { const an = m.a + dir * k * 0.19 + j * 6.283 / arms;
         fire(x0, z0, Math.cos(an) * 4.6, Math.sin(an) * 4.6, Math.round(D * 0.75), col, 'e', { tex: 'b_lolli', size: 0.5, spin: true, life: 4 }); } }); break; }
     case 'lure': { const n = 4 + ph * 2; for (let i = 0; i < n; i++) { const an = m.a + i / n * 6.283, r = 2.8 + (i % 2) * 1.2, x = player.pos.x + Math.cos(an) * r, z = player.pos.z + Math.sin(an) * r; if (inA(x, z))
         fire(x, z, 0, 0, Math.round(D * 1.1), col, 'e', { tex: 'b_candy', size: 0.5, life: 6, lure: true, hop: true }); } break; }
     case 'disguise': { e.vanish = 2.4; const spots = [0, 1, 2].map(k => { const an = m.a + k * 2.094; return [x0 + Math.cos(an) * 5, z0 + Math.sin(an) * 5]; }).filter(([x, z]) => inA(x, z, 1.5));
-      spots.forEach(([x, z], k) => { const fake = new Actor(e.rage ? rageAtlas(B.kind) : atlasOf(B.kind, true), { cols: 2, rows: 1, h: 2.7, glow: 0.6 }); fake.pos.set(x, 0, z); fake.mesh.scale.setScalar(1.6); fake.shadow.scale.setScalar(3.4); fake.mat.transparent = true; scene.add(fake.root);
+      spots.forEach(([x, z], k) => { const fake = new Actor(e.rage ? rageAtlas(B.kind) : atlasOf(B.kind, true), { cols: 2, rows: 1, h: 2.7, glow: 0.6 }); fake.pos.set(x, 0, z); tryAttach3D(fake, B.kind, 'bosses'); fake.mesh.scale.setScalar(1.6); fake.shadow.scale.setScalar(3.4); fake.mat.transparent = true; scene.add(fake.root);
         burst(x, 1.4, z, ['#ff6fb0', '#ffffff'], 40, 2.4, 0.6, 0); let shot = 0; const holder = { material: fake.mat };
         fxPush(holder, 3.2, kk => { fake.update(0.016); if (kk > 0.2 * (shot + 1) && shot < 4) { shot++; for (let i = 0; i < 3; i++) { const an = Math.atan2(player.pos.z - z, player.pos.x - x) + (i - 1) * 0.3; fire(x, z, Math.cos(an) * 4.5, Math.sin(an) * 4.5, Math.round(D * 0.6), col, 'e', { tex: 'b_pillp', size: 0.42, spin: true }); } }
           fake.mat.opacity = kk > 0.85 ? (1 - kk) / 0.15 : 0.9; if (kk >= 1) scene.remove(fake.root); }); }); break; }
@@ -1086,7 +1089,7 @@ function raidFx(k) { if (RAID.on && !RAID.ended) toHost({ t: 'fx', k }); }
 function avatarFx(id, k) { const av = RAID.avatars[id]; if (!av) return; const c = (CLUB_STYLE[RAID.players[id] && RAID.players[id].cls] || {}).top || '#ffffff';
   burst(av.a.pos.x, 1, av.a.pos.z, [c, '#ffffff', k === 'm' ? '#5ad1ff' : '#ffd23f'], k === 'm' ? 14 : 8, k === 'm' ? 2.4 : 1.6, 0.4, -1); }
 function makeAvatar(id, p) {
-  const a = new Actor(humanAtlas(playerPal(p.g || 'b', p.cls || 'soccer'))); a.pos.set(p.x, 0, p.z); a.mat.transparent = true;
+  const a = new Actor(humanAtlas(playerPal(p.g || 'b', p.cls || 'soccer'))); a.pos.set(p.x, 0, p.z); a.mat.transparent = true; tryAttach3D(a, p.g === 'g' ? 'me_g' : 'me_b', 'chars');
   const c = cvs(96, 28), tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, fog: false })); tag.scale.set(1.4, 0.41, 1); tag.renderOrder = 22; scene.add(tag);
   const av = RAID.avatars[id] = { a, tag, c, k: -1 }; drawTag(av, p); return av;
 }
@@ -1479,7 +1482,7 @@ function bossMove(e, mv) {
     while (spots.length < 3) spots.push(arenaPt(4.5)); const real = (Math.random() * 3) | 0;
     burst(ax, 1.4, az, ['#9b5bff', '#5ad1ff'], 50, 2.4, 0.6, 0);
     spots.forEach(([x, z], k) => { if (k === real) { a.pos.set(x, 0, z); return; }
-      const fake = new Actor(e.rage ? rageAtlas(e.kind) : atlasOf(e.kind, true), { cols: 2, rows: 1, h: 2.7, glow: 0.6 }); fake.pos.set(x, 0, z); fake.shadow.scale.setScalar(2.4); fake.mat.transparent = true; fake.mat.opacity = 0.85; scene.add(fake.root);
+      const fake = new Actor(e.rage ? rageAtlas(e.kind) : atlasOf(e.kind, true), { cols: 2, rows: 1, h: 2.7, glow: 0.6 }); fake.pos.set(x, 0, z); tryAttach3D(fake, e.kind, 'bosses'); fake.shadow.scale.setScalar(2.4); fake.mat.transparent = true; fake.mat.opacity = 0.85; scene.add(fake.root);
       let shot = false; const holder = { material: fake.mat };
       fxPush(holder, 2.4, kk => { fake.update(0.016); if (kk > 0.3 && !shot) { shot = true; for (let i = 0; i < 3; i++) { const an = Math.atan2(player.pos.z - z, player.pos.x - x) + (i - 1) * 0.3; fire(x, z, Math.cos(an) * 4.5, Math.sin(an) * 4.5, Math.round(D * 0.6), col, 'e', { tex: 'b_pillp', size: 0.42, spin: true }); } }
         fake.mat.opacity = kk > 0.8 ? (1 - kk) / 0.2 * 0.85 : 0.85; if (kk >= 1) { scene.remove(fake.root); } }); });
@@ -2105,7 +2108,7 @@ function loop() {
     if (P.downed) { player.mesh.rotation.z = (player.flip ? -1 : 1) * 1.35; player.mesh.position.y = 0.05; }
     if (P.victory) { player.mesh.position.y = Math.abs(Math.sin(T0 * 7)) * 0.38; if (Math.random() < 0.15) burst(player.pos.x, 1.6, player.pos.z, ['#ffe28a', '#ffffff'], 4, 1.2, 0.6, 0); } }
   updateHeld();
-  if (player && P.inv > 0 && state !== 'cut') player.mesh.visible = Math.floor(T0 * 20) % 2 === 0; else if (player) player.mesh.visible = true;
+  if (player) { const tgt = player.model3d || player.mesh; tgt.visible = (P.inv > 0 && state !== 'cut') ? Math.floor(T0 * 20) % 2 === 0 : true; if (player.model3d) player.mesh.visible = false; }   // 受傷無敵時閃爍（有 3D 模型就閃 3D 模型）
   for (const a of [devil, angel]) if (a.root.visible) {   // 光暈跟著角色，放在身體正後方（離鏡頭較遠的一側）
     const by = a.mesh.position.y + 0.45; a.halo.visible = true; a.halo.position.set(a.pos.x, by, a.pos.z - 0.35); a.halo.scale.setScalar(1.75 + Math.sin(T0 * 2.4) * 0.1); a.halo.material.opacity = 0.8 + Math.sin(T0 * 2.4) * 0.12; }
   if (angel.root.visible) angelLight.position.set(angel.pos.x, 1.4, angel.pos.z - 1.0);
