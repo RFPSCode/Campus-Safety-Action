@@ -2162,6 +2162,7 @@ class Actor {
     this.mesh.position.y = bob + (this.talk || 0);
     if (this.model3d) {
       this.model3d.position.y = bob;
+      camTilt3D(this.tilt3d, this.twist3d, this.pos.x, this.pos.y + 0.6, this.pos.z);
       // 原本的特效都改在紙片材質上（受傷閃紅、半透明、被壓扁、倒地），這裡同步到 3D 模型
       const ms = this.mesh.scale, k3 = this.scale3d || 1;
       this.model3d.scale.set(k3 * ms.x, k3 * ms.y, k3 * ms.x);
@@ -2238,7 +2239,16 @@ function applyViewProj(m) {
 }
 // 每個模型只下載一次；同一種怪物出現很多隻時，各自複製一份（骨架、材質各自獨立）
 const _model3dCache = {};
-const TILT3D = -0.32;   // 與 Actor 紙片的 mesh.rotation.x 相同
+// 2.5D 座標對應：舊系統的 2D 紙片是「正面圖」，鏡頭從斜上方看。3D 模型要看起來和紙片一樣站在地上，
+// 就要讓模型的「正前方水平軸」對準鏡頭：以腳底為軸、往後仰到鏡頭的仰角（每一幀依鏡頭位置計算）。
+// 仰的方向垂直於「角色→鏡頭」的水平方向，所以鏡頭不在正後方（例如標題畫面左右移動）也一樣正確。
+const TILT3D_K = 0.96;   // 1 = 完全對準鏡頭；留一點點讓頭頂、肩膀還有立體感
+const _tiltV = new THREE.Vector3();
+function camTilt3D(tilt, twist, x, y, z) {
+  const dx = camera.position.x - x, dz = camera.position.z - z, dy = camera.position.y - y;
+  const yaw = Math.atan2(dx, dz), pitch = Math.atan2(dy, Math.hypot(dx, dz));
+  tilt.rotation.set(-pitch * TILT3D_K, yaw, 0, 'YXZ'); twist.rotation.y = -yaw;
+}
 let _skelUtilsPromise = null;
 function has3D(kind, id) { const l = MODELS_3D_MANIFEST && MODELS_3D_MANIFEST[kind]; return Array.isArray(l) && l.includes(id); }
 function loadModel3D(kind, id) {
@@ -2274,8 +2284,9 @@ async function tryAttach3D(actor, id, kind = 'chars', scale = 1) {
   if (actor.dead3d) return;
   actor.model3d = root; actor.mats3d = mats; actor.scale3d = scale;
   root.scale.setScalar(scale);
-  // 2.5D：跟 2D 紙片一樣往後仰 0.32 弧度、正面朝向鏡頭（以腳底為軸），斜上方的鏡頭看起來才是站著，不會像躺在地上
-  const tilt = new THREE.Group(); tilt.rotation.x = TILT3D; tilt.add(root); actor.tilt3d = tilt;
+  // 2.5D：模型放在 tilt（對準鏡頭仰角）→ twist（扣回鏡頭方位角）裡，模型自己的轉向（朝上下左右）不受影響
+  const tilt = new THREE.Group(), twist = new THREE.Group(); twist.add(root); tilt.add(twist);
+  actor.tilt3d = tilt; actor.twist3d = twist;
   actor.root.add(tilt);
   actor.mesh.visible = false;
   if (gltf.animations && gltf.animations.length) {
@@ -2302,24 +2313,26 @@ function attachProp3D(sprite, key, opt = {}) {
     const box = new THREE.Box3().setFromObject(root), h = Math.max(box.max.y - box.min.y, 0.01);
     const base = sprite.scale.x;
     sprite.material.colorWrite = false; sprite.material.depthWrite = false;
-    scene.add(root);
-    PROP3D.push({ s: sprite, root, mats, base, k: (opt.k || 1) / h, yaw: opt.yaw, spinY: 0, last: sprite.position.clone(), ground: opt.ground, off: (box.max.y + box.min.y) / 2 });
+    const tilt = new THREE.Group(), twist = new THREE.Group(); twist.add(root); tilt.add(twist); scene.add(tilt);
+    PROP3D.push({ tilt, twist, s: sprite, root, mats, base, k: (opt.k || 1) / h, yaw: opt.yaw, spinY: 0, last: sprite.position.clone(), ground: opt.ground, off: (box.max.y + box.min.y) / 2 });
   });
   return sprite;
 }
 function syncProps3D(dt) {
   for (let i = PROP3D.length - 1; i >= 0; i--) {
     const p = PROP3D[i], s = p.s;
-    if (!s.parent) { scene.remove(p.root); for (const m of p.mats) m.dispose(); PROP3D.splice(i, 1); continue; }
+    if (!s.parent) { scene.remove(p.tilt); for (const m of p.mats) m.dispose(); PROP3D.splice(i, 1); continue; }
     const sc = s.scale.x * p.k;
     p.root.scale.setScalar(sc);
-    p.root.position.copy(s.position); if (p.ground) p.root.position.y -= s.scale.y / 2; else p.root.position.y -= p.off * sc;
-    p.root.visible = s.visible && s.material.opacity > 0.02;
+    p.tilt.position.copy(s.position); if (p.ground) p.tilt.position.y -= s.scale.y / 2;
+    p.root.position.set(0, p.ground ? 0 : -p.off * sc, 0);
+    camTilt3D(p.tilt, p.twist, p.tilt.position.x, p.tilt.position.y, p.tilt.position.z);
+    p.tilt.visible = s.visible && s.material.opacity > 0.02;
     const dx = s.position.x - p.last.x, dz = s.position.z - p.last.z;
     if (dx * dx + dz * dz > 1e-6) p.yaw = Math.atan2(dx, dz);
     p.last.copy(s.position);
     if (s.material.rotation) p.spinY = -s.material.rotation;
-    p.root.rotation.set(TILT3D * 0.6, (p.yaw || 0) + p.spinY, 0, 'XYZ');
+    p.root.rotation.set(0, (p.yaw || 0) + p.spinY, 0);
     const op = s.material.opacity, col = s.material.color;
     for (const m of p.mats) { m.transparent = op < 0.99; m.opacity = op; m.emissiveIntensity = 0.3 + 0.25 * Math.max(0, Math.max(col.r, col.g, col.b) - 1); }
   }
