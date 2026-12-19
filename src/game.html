@@ -1049,7 +1049,7 @@ function loadModel3D(kind, id) {
     const gltf = await loader.loadAsync(`models/${kind}/${id}.glb`);
     gltf.scene.traverse(o => {
       if (!o.isMesh) return;
-      o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
+      o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false;   // 3D 模型不投影（會因後仰而拉長），只用腳下的圓形影子
       const m = o.material;
       // 和 HD-2D 紙片角色一樣：貼圖本身帶一點自發光，在陰影裡也看得清楚
       m.emissive = new THREE.Color('#ffffff'); m.emissiveMap = m.map; m.emissiveIntensity = 0.28; m.roughness = 1; m.metalness = 0;
