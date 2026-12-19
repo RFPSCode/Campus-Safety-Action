@@ -68,7 +68,7 @@ def prep(img, m, Hpx, pad):
     ci[sy0 - Y0:sy1 - Y0, sx0 - X0:sx1 - X0] = img[sy0:sy1, sx0:sx1]
     return ci, cm, (x0 + x1) / 2 - X0
 
-def build(views, height_m, rig='human', name='model', target_tris=7000, ny=150, tex=1024, float_up=0.0, p=2.4, side_left=None):
+def build(views, height_m, rig='human', name='model', target_tris=7000, ny=150, tex=1024, float_up=0.0, p=2.4, side_left=None, proj=True):
     """views: dict front/side/back → (rgb, mask)。回傳網格、貼圖等資料。
     側視圖統一成「臉朝左」；朝右的自動左右翻轉（side_left 可強制指定）。"""
     if side_left is None:
@@ -115,6 +115,8 @@ def build(views, height_m, rig='human', name='model', target_tris=7000, ny=150, 
     y0 = Y.min(); k = height_m / (Y.max() - y0)
     P = np.stack([X * k, (Y - y0) * k + float_up, Z * k], 1)
 
+    if proj:
+        return build_proj(V, Hc, s, cxF, cxB, czv, nS, P, faces, X, Y, Z, k, y0, tex, height_m, name, rig, Fd, float_up)
     # ---------- 展 UV ＋ 烘焙貼圖：每個貼圖像素依法線方向混合前／側／背三張圖
     import xatlas
     Nv = smooth_normals(P, faces)
@@ -142,6 +144,34 @@ def build(views, height_m, rig='human', name='model', target_tris=7000, ny=150, 
     img = bleed(img, filled)
     return dict(P=P2.astype(np.float32), N=N2.astype(np.float32), UV=uvs.astype(np.float32), F=idx.astype(np.uint32), atlas=img,
                 height=height_m, name=name, rig=rig, Fd=Fd, k=k, cxF=cxF, y0=y0, float_up=float_up)
+
+def build_proj(V, Hc, s, cxF, cxB, czv, nS, P, faces, X, Y, Z, k, y0, tex, height_m, name, rig, Fd, float_up):
+    """依視角投影：貼圖就是三張原圖拼起來，每個頂點有三組 UV（前、側、背）。
+    遊戲裡依「鏡頭從哪個方向看這個模型」混合三組 UV：正面看就是正面原圖、側面看就是側面原圖，
+    臉和細節跟三視圖一模一樣，不會有兩張臉疊在一起。"""
+    N = smooth_normals(P, faces)
+    crops = [bleed(V[kk][0], ndi.binary_erosion(V[kk][1], iterations=1)) for kk in ('front', 'side', 'back')]
+    sc = tex / Hc
+    tiles = [cv2.resize(c, (max(1, round(c.shape[1] * sc)), tex), interpolation=cv2.INTER_AREA) for c in crops]
+    Wt = sum(t.shape[1] for t in tiles) + 8 * len(tiles)
+    atlas = np.zeros((tex, Wt, 3), np.uint8); offs = []; xo = 0
+    for t in tiles:
+        atlas[:, xo:xo + t.shape[1]] = t
+        atlas[:, xo + t.shape[1]:xo + t.shape[1] + 8] = t[:, -1:]   # 間隔，避免取樣時滲到隔壁
+        offs.append(xo); xo += t.shape[1] + 8
+    # 往物體內側縮一點再投影：斜面、頭頂不會拉到外框的黑線
+    d = 0.009 * Hc * s
+    Xi, Yi, Zi = X - N[:, 0] * d, Y - N[:, 1] * d, Z - N[:, 2] * d
+    row = Hc - Yi / s
+    cols = [(Xi + cxF) / s, (nS - 1 - (Zi + czv)) / s, (cxB - Xi) / s]
+    UVs = []
+    for w in range(3):
+        cw = crops[w].shape[1]
+        u = (offs[w] + np.clip(cols[w], 0.5, cw - 1.5) * sc) / Wt
+        v = np.clip(row, 0.5, Hc - 1.5) * sc / tex
+        UVs.append(np.stack([u, v], 1).astype(np.float32))
+    return dict(P=P.astype(np.float32), N=N.astype(np.float32), UV=UVs[0], UV1=UVs[1], UV2=UVs[2], F=faces.astype(np.uint32),
+                atlas=atlas, height=height_m, name=name, rig=rig, Fd=Fd, k=k, cxF=cxF, y0=y0, float_up=float_up, proj=True)
 
 def sample(img, x, y):
     n = len(x); m = -(-n // 1024) * 1024

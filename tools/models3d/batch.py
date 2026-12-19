@@ -123,7 +123,7 @@ def main(src, dst, only=None):
             r = export(M, os.path.join(dst, 'bosses', key + '.glb')); rep['bosses/' + key] = r
         else:
             folder = 'spirits' if key in ('angel', 'devil') else 'chars'
-            M = build(V, HEIGHT[key] * K, name=key, ny=170, target_tris=6000, tex=768, p=2.4)
+            M = build(V, HEIGHT[key] * K, name=key, ny=170, target_tris=6000, tex=1024, p=2.4)
             r = export(M, os.path.join(dst, folder, key + '.glb')); rep[folder + '/' + key] = r
         print(key, r, flush=True)
     return rep

@@ -2219,6 +2219,22 @@ async function getGltfLoader() {
   }
   return _gltfLoaderPromise;
 }
+// 依視角投影材質：鏡頭從正面看 → 正面原圖；從側面看 → 側面原圖；從背面看 → 背面原圖（臉和細節跟三視圖一致）
+function applyViewProj(m) {
+  if (!m || !m.userData || !m.userData.viewProj) return m;
+  m.customProgramCacheKey = () => 'viewProj16';
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vUvF; varying vec2 vUvS; varying vec2 vUvB; varying vec3 vVW;')
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvUvF = uv; vUvS = uv1; vUvB = uv2;\n{ vec3 od = transpose(mat3(modelMatrix)) * (cameraPosition - modelMatrix[3].xyz); vec2 h = normalize(od.xz + vec2(1e-4, 0.0)); vec3 w = pow(vec3(max(h.y, 0.0), abs(h.x), max(-h.y, 0.0)), vec3(16.0)); vVW = w / (w.x + w.y + w.z + 1e-5); }');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vUvF; varying vec2 vUvS; varying vec2 vUvB; varying vec3 vVW;\nvec4 vpTex(sampler2D t) { return texture2D(t, vUvF) * vVW.x + texture2D(t, vUvS) * vVW.y + texture2D(t, vUvB) * vVW.z; }')
+      .replace('#include <map_fragment>', '#ifdef USE_MAP\n  diffuseColor *= vpTex(map);\n#endif')
+      .replace('#include <emissivemap_fragment>', '#ifdef USE_EMISSIVEMAP\n  totalEmissiveRadiance *= vpTex(emissiveMap).rgb;\n#endif');
+  };
+  m.needsUpdate = true;
+  return m;
+}
 // 每個模型只下載一次；同一種怪物出現很多隻時，各自複製一份（骨架、材質各自獨立）
 const _model3dCache = {};
 let _skelUtilsPromise = null;
@@ -2236,6 +2252,7 @@ function loadModel3D(kind, id) {
       const m = o.material;
       // 和 HD-2D 紙片角色一樣：貼圖本身帶一點自發光，在陰影裡也看得清楚
       m.emissive = new THREE.Color('#ffffff'); m.emissiveMap = m.map; m.emissiveIntensity = 0.28; m.roughness = 1; m.metalness = 0;
+      applyViewProj(m);
     });
     return gltf;
   })().catch(err => { console.warn(`[3D Model] 無法載入 models/${kind}/${id}.glb，改用 2D 精靈：`, err); return null; }));
@@ -2244,7 +2261,7 @@ async function instModel3D(gltf) {
   if (!_skelUtilsPromise) _skelUtilsPromise = import('three/addons/utils/SkeletonUtils.js');
   const { clone } = await _skelUtilsPromise;
   const root = clone(gltf.scene), mats = [];
-  root.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); mats.push(o.material); } });
+  root.traverse(o => { if (o.isMesh) { o.material = applyViewProj(o.material.clone()); mats.push(o.material); } });
   return { root, mats };
 }
 async function tryAttach3D(actor, id, kind = 'chars', scale = 1) {
