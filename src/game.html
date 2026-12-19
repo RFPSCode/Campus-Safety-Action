@@ -1010,14 +1010,16 @@ async function getGltfLoader() {
   return _gltfLoaderPromise;
 }
 // 依視角投影材質：像 2D 精靈分方向一樣，鏡頭在正面 ±50° 內只顯示正面原圖、50°～130° 只顯示側面原圖、其餘只顯示背面原圖（交界 8° 平順切換），
-// 這樣斜看時不會兩張臉疊在一起，後腦也不會出現臉
+// 這樣斜看時不會兩張臉疊在一起，後腦也不會出現臉。
+// 原圖已經畫好明暗，所以法線 75% 朝向鏡頭（像紙片一樣均勻受光），避免臉上出現一條暗帶。
 function applyViewProj(m) {
   if (!m || !m.userData || !m.userData.viewProj) return m;
-  m.customProgramCacheKey = () => 'viewProjSector';
+  m.customProgramCacheKey = () => 'viewProjSectorFlat';
   m.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader
+      .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\ntransformedNormal = normalize(mix(transformedNormal, vec3(0.0, 0.0, 1.0), 0.75));')
       .replace('#include <common>', '#include <common>\nvarying vec2 vUvF; varying vec2 vUvS; varying vec2 vUvB; varying vec3 vVW;')
-      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvUvF = uv; vUvS = uv1; vUvB = uv2;\n{ vec3 od = transpose(mat3(modelMatrix)) * (cameraPosition - modelMatrix[3].xyz); vec2 h = normalize(od.xz + vec2(1e-4, 0.0)); float th = atan(abs(h.x), h.y); float wf = 1.0 - smoothstep(0.80, 0.94, th); float wb = smoothstep(2.20, 2.34, th); vVW = vec3(wf, max(0.0, 1.0 - wf - wb), wb); }');
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvUvF = uv; vUvS = uv1; vUvB = uv2;\n{\n#if __VERSION__ >= 300\n vec3 od = inverse(mat3(modelMatrix)) * (cameraPosition - modelMatrix[3].xyz);\n#else\n vec3 od = transpose(mat3(modelMatrix)) * (cameraPosition - modelMatrix[3].xyz);\n#endif\n vec2 h = normalize(od.xz + vec2(1e-4, 0.0)); float th = atan(abs(h.x), h.y); float wf = 1.0 - smoothstep(0.80, 0.94, th); float wb = smoothstep(2.20, 2.34, th); vVW = vec3(wf, max(0.0, 1.0 - wf - wb), wb); }');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec2 vUvF; varying vec2 vUvS; varying vec2 vUvB; varying vec3 vVW;\nvec4 vpTex(sampler2D t) { return texture2D(t, vUvF) * vVW.x + texture2D(t, vUvS) * vVW.y + texture2D(t, vUvB) * vVW.z; }')
       .replace('#include <map_fragment>', '#ifdef USE_MAP\n  diffuseColor *= vpTex(map);\n#endif')
@@ -1028,15 +1030,22 @@ function applyViewProj(m) {
 }
 // 每個模型只下載一次；同一種怪物出現很多隻時，各自複製一份（骨架、材質各自獨立）
 const _model3dCache = {};
-// 2.5D 座標對應：舊系統的 2D 紙片是「正面圖」，鏡頭從斜上方看。3D 模型要看起來和紙片一樣站在地上，
-// 就要讓模型的「正前方水平軸」對準鏡頭：以腳底為軸、往後仰到鏡頭的仰角（每一幀依鏡頭位置計算）。
-// 仰的方向垂直於「角色→鏡頭」的水平方向，所以鏡頭不在正後方（例如標題畫面左右移動）也一樣正確。
+// 2.5D 座標對應：舊系統的 2D 紙片是「正面圖」，鏡頭從斜上方看。要讓 3D 模型在鏡頭裡跟紙片一樣是「正面站著」，
+// 等於讓模型的正前方水平軸對準鏡頭。直接往後仰會讓頭往後伸、插進後面的長椅、牆壁（看起來像透明），
+// 所以改用「沿著視線推回原深度」的等效剪切：y' = y / cos(仰角) + z · tan(仰角)，z 不變。
+// 鏡頭看到的畫面和往後仰完全一樣，但模型仍站在自己原本的位置與深度，不會穿進場景。
+// 剪切方向依「角色→鏡頭」的水平方位每幀計算，手機直立、標題畫面移動鏡頭也正確。
 const TILT3D_K = 0.96;   // 1 = 完全對準鏡頭；留一點點讓頭頂、肩膀還有立體感
-const _tiltV = new THREE.Vector3();
+const _tiltR = new THREE.Matrix4(), _tiltS = new THREE.Matrix4();
 function camTilt3D(tilt, twist, x, y, z) {
   const dx = camera.position.x - x, dz = camera.position.z - z, dy = camera.position.y - y;
-  const yaw = Math.atan2(dx, dz), pitch = Math.atan2(dy, Math.hypot(dx, dz));
-  tilt.rotation.set(-pitch * TILT3D_K, yaw, 0, 'YXZ'); twist.rotation.y = -yaw;
+  const yaw = Math.atan2(dx, dz), pitch = Math.atan2(dy, Math.hypot(dx, dz)) * TILT3D_K;
+  _tiltR.makeRotationY(yaw);
+  _tiltS.set(1, 0, 0, 0, 0, 1 / Math.cos(pitch), Math.tan(pitch), 0, 0, 0, 1, 0, 0, 0, 0, 1);
+  tilt.matrixAutoUpdate = false;
+  tilt.matrix.multiplyMatrices(_tiltR, _tiltS).setPosition(tilt.position);
+  tilt.matrixWorldNeedsUpdate = true;
+  twist.rotation.y = -yaw;
 }
 let _skelUtilsPromise = null;
 function has3D(kind, id) { const l = MODELS_3D_MANIFEST && MODELS_3D_MANIFEST[kind]; return Array.isArray(l) && l.includes(id); }

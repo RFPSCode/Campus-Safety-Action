@@ -117,6 +117,9 @@ def build(views, height_m, rig='human', name='model', target_tris=7000, ny=150, 
     if red > 0.02:
         verts, faces = fast_simplification.simplify(verts.astype(np.float32), faces.astype(np.int32), red)
     verts = verts.astype(np.float64); faces = faces.astype(np.int64)
+    # marching cubes 的三角形繞向在我們的座標軸裡是朝內的：翻轉成朝外（逆時針＝正面），
+    # 否則背面剔除會畫到模型內側的遠端牆面，前面有東西時看起來像透明
+    faces = faces[:, [0, 2, 1]]
     X = verts[:, 0] - cxF; Y = verts[:, 1]; Z = verts[:, 2] - czv
     y0 = Y.min(); k = height_m / (Y.max() - y0)
     P = np.stack([X * k, (Y - y0) * k + float_up, Z * k], 1)
@@ -167,7 +170,9 @@ def build_proj(V, Hc, s, cxF, cxB, czv, nS, P, faces, X, Y, Z, k, y0, tex, heigh
         offs.append(xo); xo += t.shape[1] + 8
     # 往物體內側縮一點再投影：斜面、頭頂不會拉到外框的黑線
     d = 0.009 * Hc * s
-    Xi, Yi, Zi = X - N[:, 0] * d, Y - N[:, 1] * d, Z - N[:, 2] * d
+    # 只往水平方向縮；垂直方向只在頭頂這種幾乎朝上的面才縮（不然額頭會取樣到眼睛，臉上出現一條帶子）
+    ny_ = np.where(N[:, 1] > 0.75, N[:, 1], 0.0)
+    Xi, Yi, Zi = X - N[:, 0] * d, Y - ny_ * d, Z - N[:, 2] * d
     row = Hc - Yi / s
     cols = [(Xi + cxF) / s, (nS - 1 - (Zi + czv)) / s, (cxB - Xi) / s]
     UVs = []
