@@ -433,14 +433,35 @@ function wSprite(kind, size, glow = 1.15) { const s = new THREE.Sprite(new THREE
 // 手上拿的道具
 let heldS = null;
 let heldShadow = null;
+// 3D 人物手上的道具：axis＝手臂垂下時道具指向（右手骨頭座標，+z 是前方）；grip＝握在道具高度的哪裡；k＝大小
+const HELD3D = {
+  bball:  { axis: [0, 1, 0], grip: 0.5, k: 0.85, off: [0.04, -0.02, 0.1] },     // 籃球抱在手上
+  mic:    { axis: [0, 0.15, 1], grip: 0.12, k: 0.85 },                         // 麥克風往前；唱歌時手抬到嘴邊就指向嘴巴
+  brush:  { axis: [0, -0.3, 0.95], grip: 0.1, k: 1.05 },                       // 畫筆往前，像手臂延伸
+  hammer: { axis: [0, -0.4, 0.9], grip: 0.06, k: 0.72 },                       // 大槌往前；舉到頭後再往前砸
+};
 function setupHeld() {
   if (heldS) { scene.remove(heldS); heldS = null; } if (heldShadow) { scene.remove(heldShadow); heldShadow = null; }
+  if (player && player.held3d) { player.held3d.holder.removeFromParent(); for (const m of player.held3d.mats) m.dispose(); player.held3d = null; }
   const k = CL().held; if (!k) return;
   heldS = wSprite(k, k === 'soccer' ? 0.33 : 0.42, 1.0);
   if (k === 'soccer') { heldShadow = new THREE.Mesh(new THREE.CircleGeometry(0.13, 16), new THREE.MeshBasicMaterial({ color: '#1b1030', transparent: true, opacity: 0.35, depthWrite: false })); heldShadow.rotation.x = -Math.PI / 2; scene.add(heldShadow); }
 }
 function updateHeld() {
   if (!heldS || !player) return;
+  const hk = CL().held;
+  if (player.model3d && HELD3D[hk]) {   // 有 3D 人物：道具掛在右手上，跟著動作移動
+    if (!player.held3d && !player._heldLoading) {
+      player._heldLoading = true; const who = player;
+      attachHeld3D(who, hk, HELD3D[hk]).then(h => { who._heldLoading = false; if (!h) return;
+        if (who !== player || CL().held !== hk) { h.holder.removeFromParent(); return; } who.held3d = h; });
+    }
+    if (player.held3d) {
+      heldS.visible = false;
+      player.held3d.holder.visible = (state === 'explore' || state === 'battle' || state === 'cut') && player.root.visible && !(hk === 'bball' && P.swing > 0);   // 灌籃時球離手
+      return;
+    }
+  }
   const show = (state === 'explore' || state === 'battle' || state === 'cut') && P.swing <= 0 && player.root.visible;
   heldS.visible = show; if (heldShadow) heldShadow.visible = show; if (!show) return;
   if (CL().held === 'soccer') { // 足球放在腳邊，走路時像盤球一樣往前推
@@ -462,6 +483,7 @@ function updateHeld() {
 const _scrA = t => -t; // 世界方向角 → 螢幕角
 function fxPush(o, life, upd) { fxs.push({ o, t: 0, life, upd }); }
 function swingFx(kind, a, o0, o1, r, y, dur, size) {
+  if (player && player.held3d) { P.swing = dur; return; }   // 3D 人物：道具就在手上跟著揮，不另外畫一個飛來飛去的道具
   const s = wSprite(kind, size, 1.35); P.swing = dur;
   fxPush(s, dur, k => { const e = 1 - Math.pow(1 - k, 2.2), t = a + o0 + (o1 - o0) * e; s.position.set(player.pos.x + Math.cos(t) * r, y, player.pos.z + Math.sin(t) * r); s.material.rotation = _scrA(t) - Math.PI / 4; if (k > 0.85) s.material.opacity = (1 - k) / 0.15; });
 }
@@ -536,7 +558,7 @@ function doAttack() {
 function attackNow(C) {
   P.pendAtk = null; P.swN = (P.swN || 0) + 1;
   const a = Math.atan2(P.fz, P.fx); PFX[C.phys](a); SFX.slash(); raidFx('p');
-  player.play3d({ slam: 'Slam', kick: 'Kick', spin: 'Spin', sing: 'Sing', brush: 'Swing', hammer: 'Slam' }[C.phys] || 'Swing', Math.max(0.3, C.acd));   // 3D 人物做出對應的攻擊動作
+  player.play3d({ slam: 'Dunk', kick: 'Kick', spin: 'Spin', sing: 'Sing', brush: 'Swing', hammer: 'Hammer' }[C.phys] || 'Swing', Math.max(0.3, C.acd));   // 3D 人物做出對應的攻擊動作
   const test = {
     arc: (dx, dz, d, e) => d < C.reach + (e.boss ? 0.8 : 0) && ((dx * P.fx + dz * P.fz) / d > C.cos || d < 0.8),
     round: (dx, dz, d, e) => d < C.reach + (e.boss ? 0.8 : 0),
@@ -555,7 +577,7 @@ function doMagic() {
   const t = nearestEnemy(9.5); let vx = P.fx, vz = P.fz;
   if (t) { const dx = t.a.pos.x - player.pos.x, dz = t.a.pos.z - player.pos.z, d = Math.hypot(dx, dz) || 1; vx = dx / d; vz = dz / d; player.face(vx, vz); }
   const x = player.pos.x + vx * 0.45, z = player.pos.z + vz * 0.45, D = ST.mag(), ang = Math.atan2(vz, vx);
-  player.play3d({ bounce: 'Throw', pierce: 'Kick', boom: 'Throw', notes: 'Sing', paint: 'Throw', turret: 'Slam' }[C.shot] || 'Cast', 0.4);   // 施放技能的動作
+  player.play3d({ bounce: 'Throw', pierce: 'Kick', boom: 'Throw', notes: 'Sing', paint: 'Throw', turret: 'Cast' }[C.shot] || 'Cast', 0.4);   // 施放技能的動作
   if (C.shot === 'bounce') fire(x, z, vx * 8.5, vz * 8.5, D, null, 'p', { tex: 'bball', size: 0.5, r: 0.35, home: t, bounce: 2, hop: true, spin: true, life: 1.6 });
   if (C.shot === 'pierce') fire(x, z, vx * 13, vz * 13, D * 0.9, null, 'p', { tex: 'soccer', size: 0.48, r: 0.35, pierce: true, spin: true, life: 0.85 });
   if (C.shot === 'boom') fire(x, z, vx * 10, vz * 10, D * 0.7, null, 'p', { tex: 'cap', size: 0.6, r: 0.45, boom: 0.45, spin: true, life: 3 });
@@ -2146,4 +2168,4 @@ function safeLoop(now) { requestAnimationFrame(safeLoop);
 loadVoice();
 gfxApply(GFX.tier, true);
 safeLoop();
-window.__r = renderer; window.__scene = scene; window.__game = { TR, STREET, showSpirits, bossMove, spawnEnemy, CLASSES, startGame, NPCS, NPCA, npcTalk, inArena: () => !!ARENA, state: () => state, done, prog, P, EVENTS, startEvent, activeTargets, player: () => player, tryAdvance, enemies, gainXP, doAttack, doMagic, boss: () => boss, ST, free, atlasOf, spiritAtlas, drawMonster, blocked, minimapPaint, TOPIC_NPCS, ACT, setupScene };
+window.__r = renderer; window.__scene = scene; window.__game = { setupHeld, TR, STREET, showSpirits, bossMove, spawnEnemy, CLASSES, startGame, NPCS, NPCA, npcTalk, inArena: () => !!ARENA, state: () => state, done, prog, P, EVENTS, startEvent, activeTargets, player: () => player, tryAdvance, enemies, gainXP, doAttack, doMagic, boss: () => boss, ST, free, atlasOf, spiritAtlas, drawMonster, blocked, minimapPaint, TOPIC_NPCS, ACT, setupScene };
