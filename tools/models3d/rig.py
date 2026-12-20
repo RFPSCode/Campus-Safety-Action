@@ -158,9 +158,10 @@ def export(M, path, jpg_quality=82, emissive=False):
         t, v = loop(T, 16, lambda a: quat_axis(X, -0.55 * math.sin(a))); tr.append((ids[5], 'rotation', t, v))
     else:
         t, v = loop(T, 16, lambda a: [1 + 0.04 * math.cos(2 * a), 1 - 0.06 * math.cos(2 * a), 1 + 0.04 * math.cos(2 * a)]); tr.append((ids[2], 'scale', t, v))
+    # 手臂只輕輕擺：側面貼圖是從三視圖投影的，手臂原本畫在身體上，擺太大會露出「身體上的手」，看起來像手不動、只有道具在動
     if has_arms:
-        t, v = loop(T, 16, lambda a: quat_axis(X, -0.5 * math.sin(a))); tr.append((ids[6], 'rotation', t, v))
-        t, v = loop(T, 16, lambda a: quat_axis(X, 0.5 * math.sin(a))); tr.append((ids[7], 'rotation', t, v))
+        t, v = loop(T, 16, lambda a: quat_axis(X, -0.07 * math.sin(a))); tr.append((ids[6], 'rotation', t, v))
+        t, v = loop(T, 16, lambda a: quat_axis(X, 0.07 * math.sin(a))); tr.append((ids[7], 'rotation', t, v))
     t, v = loop(T, 16, lambda a: quat_axis(X, 0.04 + 0.03 * math.sin(2 * a))); tr.append((ids[3], 'rotation', t, v))
     g.animation('Walk', tr)
     # Talk：點頭、手微動
@@ -168,7 +169,7 @@ def export(M, path, jpg_quality=82, emissive=False):
     t, v = loop(T, 16, lambda a: quat_axis(X, 0.09 * math.sin(a))); tr.append((ids[3], 'rotation', t, v))
     t, v = loop(T * 3, 24, lambda a: [hp[0], hp[1] + 0.005 * Hm * math.sin(a), hp[2]]); tr.append((ids[1], 'translation', t, v))
     if has_arms:
-        t, v = loop(T * 2, 16, lambda a: quat_axis(X, -0.25 - 0.15 * math.sin(a))); tr.append((ids[6], 'rotation', t, v))
+        t, v = loop(T * 2, 16, lambda a: quat_axis(X, -0.05 - 0.04 * math.sin(a))); tr.append((ids[6], 'rotation', t, v))
     g.animation('Talk', tr)
     add_action_clips(g, ids, hp, Hm, has_legs, has_arms)
     size = g.write(path)
