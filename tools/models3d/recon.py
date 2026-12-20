@@ -120,12 +120,15 @@ def build(views, height_m, rig='human', name='model', target_tris=7000, ny=150, 
     # marching cubes 的三角形繞向在我們的座標軸裡是朝內的：翻轉成朝外（逆時針＝正面），
     # 否則背面剔除會畫到模型內側的遠端牆面，前面有東西時看起來像透明
     faces = faces[:, [0, 2, 1]]
+    # 輕微 Taubin 平滑：每一層剖面各自算，表面會有一圈圈的階梯紋；平滑掉但不縮小體積
+    verts = taubin(verts, faces, it=6)
     X = verts[:, 0] - cxF; Y = verts[:, 1]; Z = verts[:, 2] - czv
     y0 = Y.min(); k = height_m / (Y.max() - y0)
     P = np.stack([X * k, (Y - y0) * k + float_up, Z * k], 1)
 
     if proj:
-        return build_proj(V, Hc, s, cxF, cxB, czv, nS, P, faces, X, Y, Z, k, y0, tex, height_m, name, rig, Fd, float_up)
+        return build_proj(V, Hc, s, cxF, cxB, czv, nS, P, faces, X, Y, Z, k, y0, tex, height_m, name, rig, Fd, float_up,
+                          occ=vol > 0.5, vpad=verts + 2, cxpad=cxF + 2)
     # ---------- 展 UV ＋ 烘焙貼圖：每個貼圖像素依法線方向混合前／側／背三張圖
     import xatlas
     Nv = smooth_normals(P, faces)
@@ -154,7 +157,7 @@ def build(views, height_m, rig='human', name='model', target_tris=7000, ny=150, 
     return dict(P=P2.astype(np.float32), N=N2.astype(np.float32), UV=uvs.astype(np.float32), F=idx.astype(np.uint32), atlas=img,
                 height=height_m, name=name, rig=rig, Fd=Fd, k=k, cxF=cxF, y0=y0, float_up=float_up)
 
-def build_proj(V, Hc, s, cxF, cxB, czv, nS, P, faces, X, Y, Z, k, y0, tex, height_m, name, rig, Fd, float_up):
+def build_proj(V, Hc, s, cxF, cxB, czv, nS, P, faces, X, Y, Z, k, y0, tex, height_m, name, rig, Fd, float_up, occ=None, vpad=None, cxpad=0):
     """依視角投影：貼圖就是三張原圖拼起來，每個頂點有三組 UV（前、側、背）。
     遊戲裡依「鏡頭從哪個方向看這個模型」混合三組 UV：正面看就是正面原圖、側面看就是側面原圖，
     臉和細節跟三視圖一模一樣，不會有兩張臉疊在一起。"""
@@ -181,8 +184,56 @@ def build_proj(V, Hc, s, cxF, cxB, czv, nS, P, faces, X, Y, Z, k, y0, tex, heigh
         u = (offs[w] + np.clip(cols[w], 0.5, cw - 1.5) * sc) / Wt
         v = np.clip(row, 0.5, Hc - 1.5) * sc / tex
         UVs.append(np.stack([u, v], 1).astype(np.float32))
-    return dict(P=P.astype(np.float32), N=N.astype(np.float32), UV=UVs[0], UV1=UVs[1], UV2=UVs[2], F=faces.astype(np.uint32),
+    OCC = None
+    if occ is not None:
+        OCC = [occluded_colors(w, occ, vpad, cxpad, faces, sample(crops[w], cols[w], row)) for w in range(3)]
+    return dict(P=P.astype(np.float32), N=N.astype(np.float32), UV=UVs[0], UV1=UVs[1], UV2=UVs[2], F=faces.astype(np.uint32), OCC=OCC,
                 atlas=atlas, height=height_m, name=name, rig=rig, Fd=Fd, k=k, cxF=cxF, y0=y0, float_up=float_up, proj=True)
+
+def taubin(V, F, it=6, lam=0.5, mu=-0.53):
+    from scipy.sparse import coo_matrix, diags
+    n = len(V)
+    e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); e = np.concatenate([e, e[:, ::-1]])
+    A = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n)).tocsr(); A.data[:] = 1
+    Dinv = diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1))
+    M = Dinv @ A
+    V = V.copy()
+    for _ in range(it):
+        V = V + lam * (M @ V - V)
+        V = V + mu * (M @ V - V)
+    return V
+
+def occluded_colors(w, occ, vp, cxp, F, own, tol=3.0, soft=3.0):
+    """被擋住的頂點：投影圖上那個位置畫的是「擋在前面的東西」（例如手臂、權杖），不是它自己。
+    沿投影方向檢查體素，找出被擋住的頂點；它們的顏色改用周圍「看得到的同一塊表面」往內擴散補上。
+    回傳 (n,4) uint8：rgb＝補上的顏色，a＝看得到的程度（遊戲 shader 依此把原圖換成補色）。"""
+    from scipy.sparse import coo_matrix, diags
+    from scipy.sparse.linalg import spsolve
+    nx, ny, nz = occ.shape
+    ai = np.clip(np.round(vp).astype(int), 0, np.array(occ.shape) - 1)
+    ix, iy, iz = ai[:, 0], ai[:, 1], ai[:, 2]
+    zr = np.arange(nz)[None, None, :]; xr = np.arange(nx)[:, None, None]
+    if w == 0:   # 正面：鏡頭在 +z
+        dmap = np.where(occ, zr, -1e9).max(2); depth = dmap[ix, iy] - vp[:, 2]
+    elif w == 2:  # 背面：鏡頭在 -z
+        dmap = np.where(occ, zr, 1e9).min(2); depth = vp[:, 2] - dmap[ix, iy]
+    else:        # 側面：三視圖畫的是 +x 那一側；-x 那一側用鏡像，從各自那一側檢查
+        dp = np.where(occ, xr, -1e9).max(0); dn = np.where(occ, xr, 1e9).min(0)
+        depth = np.where(vp[:, 0] >= cxp, dp[iy, iz] - vp[:, 0], vp[:, 0] - dn[iy, iz])
+    a = np.clip((depth - tol) / soft, 0, 1)
+    col = own.copy()
+    unk = a > 0.5
+    if unk.any() and (~unk).any():
+        n = len(vp)
+        e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); e = np.concatenate([e, e[:, ::-1]])
+        A = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n)).tocsr(); A.data[:] = 1
+        L = diags(np.asarray(A.sum(1)).ravel()) - A
+        u = np.where(unk)[0]; kn = np.where(~unk)[0]
+        Luu = L[u][:, u].tocsc(); Luk = L[u][:, kn]
+        for c in range(3):
+            col[u, c] = spsolve(Luu + diags(np.full(len(u), 1e-6)), -(Luk @ own[kn, c]))
+    # a 存「看得到的程度」：沒有這個屬性的舊模型，WebGL 預設值 (0,0,0,1) 就等於完全看得到
+    return np.concatenate([np.clip(col, 0, 255), (1 - a[:, None]) * 255], 1).round().astype(np.uint8)
 
 def sample(img, x, y):
     n = len(x); m = -(-n // 1024) * 1024

@@ -41,12 +41,14 @@ class GLB:
     def node(self, **kw):
         self.j["nodes"].append({k: v for k, v in kw.items() if v is not None}); return len(self.j["nodes"]) - 1
 
-    def mesh(self, P, N, UV, F, mat, joints=None, weights=None, name="mesh", extra_uv=()):
+    def mesh(self, P, N, UV, F, mat, joints=None, weights=None, name="mesh", extra_uv=(), extra_attrs=None):
         attrs = {"POSITION": self.acc(P.astype(np.float32), "VEC3", 34962, True),
                  "NORMAL": self.acc(N.astype(np.float32), "VEC3", 34962),
                  "TEXCOORD_0": self.acc(UV.astype(np.float32), "VEC2", 34962)}
         for i, uv in enumerate(extra_uv):
             attrs["TEXCOORD_%d" % (i + 1)] = self.acc(uv.astype(np.float32), "VEC2", 34962)
+        for nm, arr in (extra_attrs or {}).items():   # 自訂屬性（名稱以 _ 開頭），uint8 正規化
+            attrs[nm] = self.acc(arr.astype(np.uint8), "VEC4", 34962, normalized=True)
         if joints is not None:
             attrs["JOINTS_0"] = self.acc(joints.astype(np.uint8), "VEC4", 34962)
             w8 = np.round(weights / np.maximum(weights.sum(1, keepdims=True), 1e-9) * 255).astype(np.int32)
