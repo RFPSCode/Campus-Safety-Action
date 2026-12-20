@@ -973,7 +973,8 @@ class Actor {
       while (diff < -Math.PI) diff += Math.PI * 2;
       this.model3d.rotation.y += diff * Math.min(1, dt * 14);
       if (this.mixer) {
-        const wantClip = (this.moving || this.moving3d) ? 'Walk' : ((this.talk || 0) > 0.005 ? 'Talk' : 'Idle');
+        let wantClip = (this.moving || this.moving3d) ? 'Walk' : ((this.talk || 0) > 0.005 ? 'Talk' : 'Idle');
+        if (this.oneShot) { if (this.oneShotT > 0) { this.oneShotT -= dt; wantClip = this.oneShot; } else this.oneShot = null; }
         if (this.actions && this.actions[wantClip] && this.curAction !== wantClip) {
           if (this.curAction && this.actions[this.curAction]) this.actions[this.curAction].fadeOut(0.18);
           this.actions[wantClip].reset().fadeIn(0.18).play();
@@ -985,6 +986,15 @@ class Actor {
     this.shadow.material.opacity = this.float ? 0.18 : 0.35;
   }
   set visible(v) { this.root.visible = v; }
+  // 3D 模型的一次性動作（攻擊、施法、受傷）：播完自動回到走路／待機。dur：希望在幾秒內播完（會調整播放速度）
+  play3d(name, dur) {
+    const act = this.actions && this.actions[name]; if (!act || !this.mixer) return false;
+    const clip = act.getClip(), ts = dur ? Math.max(0.6, Math.min(2.2, clip.duration / dur)) : 1;
+    if (this.curAction && this.actions[this.curAction] && this.curAction !== name) this.actions[this.curAction].fadeOut(0.06);
+    act.reset(); act.setLoop(THREE.LoopOnce, 1); act.clampWhenFinished = false; act.timeScale = ts; act.fadeIn(0.05).play();
+    this.curAction = name; this.oneShot = name; this.oneShotT = clip.duration / ts;
+    return true;
+  }
 }
 function spiritAtlas(kind) { const A = cvs(96, 48), g = A.getContext('2d'); g.drawImage(refine2x(drawSpirit(kind, 0)), 0, 0); g.drawImage(refine2x(drawSpirit(kind, 1)), 48, 0); return A; }
 

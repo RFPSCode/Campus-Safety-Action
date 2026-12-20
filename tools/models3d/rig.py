@@ -73,13 +73,30 @@ def export(M, path, jpg_quality=82, emissive=False):
         hipx = (abs(to_x(min(L, key=lambda c: abs(c - D['ic'])))) + abs(to_x(max(R, key=lambda c: abs(c - D['ic']))))) / 2 if L and R else 0.08 * Hm
     w_arm = np.zeros(nv); shx = 0.0
     if has_arms:
-        # 每個頂點所在高度的身體區段（前視中間那一段）外面 → 手臂
         rows = np.clip(np.round((y - fu) / k + y0).astype(int), 0, M['Fd'].shape[0] - 1)
         ta = D['torso'].get(D['armpit'], (D['ic'] - 2, D['ic'] + 2))
         shx = max(abs(to_x(ta[0])), abs(to_x(ta[1] - 1)))
         edge = np.array([max(abs(to_x(D['torso'].get(r, ta)[0])), abs(to_x(D['torso'].get(r, ta)[1] - 1))) if r <= D['armpit'] else shx for r in rows])
         out = np.abs(x) - edge
-        w_arm = smooth(-0.01 * Hm, 0.03 * Hm, out) * smooth(armpitY + 0.07 * Hm, armpitY + 0.02 * Hm, y) * smooth(crotchY - 0.12 * Hm, crotchY, y)
+        shY = armpitY + 0.04 * Hm
+        below = y <= armpitY
+        for side in (1, -1):
+            S = np.array([side * shx, shY, 0.0])
+            on = (np.sign(x) == side) | (np.abs(x) < 1e-6)
+            A = on & below & (out > 0.015 * Hm) & (y > crotchY - 0.12 * Hm)
+            if A.sum() < 8: continue
+            Pa = P[A].astype(float)
+            d = Pa.mean(0) - S; d[2] = 0; d /= np.linalg.norm(d) + 1e-9
+            rel = P.astype(float) - S
+            tp = rel @ d
+            L = max(np.percentile(Pa @ d - S @ d, 98), 1e-3)
+            t = tp / L
+            rad = np.linalg.norm(rel - np.outer(tp, d), axis=1)
+            R = np.percentile(np.linalg.norm((Pa - S) - np.outer((Pa - S) @ d, d), axis=1), 90)
+            wl = smooth(-0.02, 0.22, t) * smooth(R * 1.35, R * 1.0, rad) * (t < 1.3)
+            # 腋下以下還要在身體外側，避免把褲子、裙子一起拉走
+            wl = np.where(below & (t > 0.35), wl * smooth(-0.005 * Hm, 0.02 * Hm, out), wl)
+            w_arm = np.where(on, np.maximum(w_arm, wl), w_arm)
     w_head = smooth(neckY - bl, neckY + bl, y) * (1 - w_arm)
     w_leg = w_leg * (1 - w_arm)
     w_sp = np.clip(1 - w_leg - w_arm - w_head, 0, 1)
@@ -153,6 +170,7 @@ def export(M, path, jpg_quality=82, emissive=False):
     if has_arms:
         t, v = loop(T * 2, 16, lambda a: quat_axis(X, -0.25 - 0.15 * math.sin(a))); tr.append((ids[6], 'rotation', t, v))
     g.animation('Talk', tr)
+    add_action_clips(g, ids, hp, Hm, has_legs, has_arms)
     size = g.write(path)
     return dict(size=size, legs=bool(has_legs), arms=bool(has_arms), tris=len(F))
 
@@ -165,3 +183,84 @@ def export_static(M, path, jpg_quality=82):
     if M.get('proj'): g.j['materials'][mat]['extras'] = {'viewProj': 1}
     g.j['scenes'][0]['nodes'] = [g.node(name=M['name'], mesh=me)]
     return dict(size=g.write(path), tris=len(M['F']))
+
+
+# ---------------------------------------------------------------- 攻擊、受傷等一次性動作
+def quat_euler(x, y, z):
+    """XYZ 順序的歐拉角 → 四元數 [x, y, z, w]。"""
+    cx, sx = math.cos(x / 2), math.sin(x / 2); cy, sy = math.cos(y / 2), math.sin(y / 2); cz, sz = math.cos(z / 2), math.sin(z / 2)
+    return [sx * cy * cz + cx * sy * sz, cx * sy * cz - sx * cy * sz, cx * cy * sz + sx * sy * cz, cx * cy * cz - sx * sy * sz]
+
+def _ease(t):
+    return t * t * (3 - 2 * t)
+
+def _sample(keys, T, fps=30):
+    """keys: [(時間, 值tuple)]，關鍵格之間用 smoothstep 緩動，取樣成固定幀率。"""
+    keys = sorted(keys)
+    if keys[0][0] > 0: keys = [(0.0, keys[0][1])] + keys
+    if keys[-1][0] < T: keys = keys + [(T, keys[-1][1])]
+    n = max(2, int(round(T * fps)) + 1)
+    ts = np.linspace(0, T, n); out = []
+    for t in ts:
+        for i in range(len(keys) - 1):
+            if keys[i][0] <= t <= keys[i + 1][0]:
+                a, b = keys[i], keys[i + 1]
+                u = 0 if b[0] == a[0] else _ease((t - a[0]) / (b[0] - a[0]))
+                out.append([a[1][k] + (b[1][k] - a[1][k]) * u for k in range(len(a[1]))]); break
+    return ts, out
+
+def add_action_clips(g, ids, hp, Hm, has_legs, has_arms):
+    """骨頭：1 Hips 2 Spine 3 Head 4 LegL 5 LegR 6 ArmL 7 ArmR（角色左手在 +x）。
+    手臂、腳的旋轉 x 為負＝往前抬；手臂 z：左手正值、右手負值＝往外側抬。"""
+    Z = (0, 0, 0)
+    def clip(name, T, rot={}, hips=None, scale=None):
+        tr = []
+        for b, keys in rot.items():
+            if b in (4, 5) and not has_legs: continue
+            if b in (6, 7) and not has_arms: continue
+            ts, vs = _sample([(0, Z)] + keys + [(T, Z)], T)
+            tr.append((ids[b], 'rotation', ts, [quat_euler(*v) for v in vs]))
+        if hips:
+            ts, vs = _sample([(0, Z)] + hips + [(T, Z)], T)
+            tr.append((ids[1], 'translation', ts, [[hp[0] + v[0] * Hm, hp[1] + v[1] * Hm, hp[2] + v[2] * Hm] for v in vs]))
+        if scale:
+            ts, vs = _sample([(0, (1, 1, 1))] + scale + [(T, (1, 1, 1))], T)
+            tr.append((ids[2], 'scale', ts, vs))
+        if tr: g.animation(name, tr)
+    up = -3.0
+    # 籃球灌籃／積木大槌：雙手高舉、身體後仰 → 往前撲、重重砸下（落地時身體壓扁）
+    clip('Slam', 0.5, {6: [(0.15, (up, 0, 0.2)), (0.27, (-0.35, 0, 0.1))], 7: [(0.15, (up, 0, -0.2)), (0.27, (-0.35, 0, -0.1))],
+                       2: [(0.15, (-0.32, 0, 0)), (0.27, (0.6, 0, 0))], 3: [(0.15, (-0.2, 0, 0)), (0.27, (0.25, 0, 0))]},
+         hips=[(0.15, (0, 0.04, -0.03)), (0.28, (0, -0.1, 0.14))],
+         scale=[(0.15, (0.95, 1.08, 0.95)), (0.28, (1.1, 0.88, 1.1)), (0.38, (1, 1, 1))])
+    # 足球連環踢：右腳往前高踢、上身後仰平衡、雙手張開
+    clip('Kick', 0.34, {5: [(0.07, (0.55, 0, 0)), (0.17, (-1.75, 0, 0))], 4: [(0.17, (0.15, 0, 0))], 2: [(0.17, (-0.32, 0, 0))],
+                        6: [(0.17, (-0.8, 0, 0.6))], 7: [(0.17, (0.6, 0, -0.6))]}, hips=[(0.17, (0, 0.03, 0.06))])
+    # 街舞旋風：蹲低、原地轉一圈、雙手張開
+    spin = [(0.0, (0, 0, 0)), (0.12, (0, 2.094, 0)), (0.24, (0, 4.189, 0)), (0.36, (0, 6.283, 0))]
+    clip('Spin', 0.48, {1: spin[1:] + [(0.37, (0, 0, 0))], 6: [(0.06, (0, 0, 1.4)), (0.38, (0, 0, 1.4))], 7: [(0.06, (0, 0, -1.4)), (0.38, (0, 0, -1.4))],
+                        2: [(0.06, (0.2, 0, 0)), (0.38, (0.2, 0, 0))]},
+         hips=[(0.08, (0, -0.09, 0)), (0.36, (0, -0.09, 0))])
+    # 歌唱高音：右手麥克風到嘴邊、身體後仰、頭往上、左手張開
+    clip('Sing', 0.45, {7: [(0.1, (-2.1, 0, 0.6)), (0.36, (-2.1, 0, 0.6))], 6: [(0.12, (-0.5, 0, 1.3)), (0.36, (-0.5, 0, 1.3))],
+                        2: [(0.12, (-0.32, 0, 0)), (0.36, (-0.32, 0, 0))], 3: [(0.12, (-0.38, 0, 0)), (0.36, (-0.38, 0, 0))]},
+         scale=[(0.12, (0.95, 1.08, 0.95)), (0.36, (0.95, 1.08, 0.95))])
+    # 美術大筆一揮：右手從外上方橫掃到前方、上身大幅扭轉、往前踏
+    clip('Swing', 0.46, {7: [(0.13, (-2.4, 0, -1.0)), (0.28, (-0.9, 0, 0.8))], 6: [(0.13, (0, 0, 0.6)), (0.28, (-0.4, 0, 0.3))],
+                         2: [(0.13, (-0.15, 0.85, 0)), (0.28, (0.3, -0.85, 0))]},
+         hips=[(0.13, (0, 0, -0.03)), (0.28, (0, -0.04, 0.09))])
+    # 投擲（彈跳投籃、迴旋帽、顏料炸彈）：手往後上拉、身體後仰 → 往前甩出、往前踏
+    clip('Throw', 0.4, {7: [(0.13, (-2.8, 0, -0.35)), (0.23, (-1.0, 0, 0))], 6: [(0.13, (-0.6, 0, 0.5))],
+                        2: [(0.13, (-0.32, 0.35, 0)), (0.23, (0.42, -0.3, 0))]},
+         hips=[(0.13, (0, 0.01, -0.04)), (0.24, (0, -0.03, 0.08))])
+    # 施法：雙手往前推、上身前傾
+    clip('Cast', 0.4, {6: [(0.14, (-1.5, 0, -0.15)), (0.3, (-1.5, 0, -0.15))], 7: [(0.14, (-1.5, 0, 0.15)), (0.3, (-1.5, 0, 0.15))],
+                       2: [(0.14, (0.25, 0, 0))]}, hips=[(0.14, (0, -0.02, 0.05))])
+    # 受傷：往後一縮、身體壓扁
+    clip('Hurt', 0.36, {2: [(0.08, (-0.5, 0, 0))], 3: [(0.08, (-0.3, 0, 0))], 6: [(0.08, (-0.4, 0, 0.8))], 7: [(0.08, (-0.4, 0, -0.8))]},
+         hips=[(0.08, (0, -0.03, -0.09))], scale=[(0.08, (1.08, 0.9, 1.08))])
+    # 怪物／魔王攻擊：先縮再撲向前、手往前抓
+    clip('Attack', 0.45, {2: [(0.12, (-0.3, 0, 0)), (0.22, (0.55, 0, 0))], 6: [(0.12, (-0.7, 0, 0.6)), (0.22, (-1.7, 0, 0.1))],
+                          7: [(0.12, (-0.7, 0, -0.6)), (0.22, (-1.7, 0, -0.1))]},
+         hips=[(0.12, (0, -0.04, -0.07)), (0.22, (0, 0.03, 0.25))],
+         scale=[(0.12, (1.14, 0.84, 1.14)), (0.22, (0.9, 1.16, 0.9))])

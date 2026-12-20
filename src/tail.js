@@ -536,6 +536,7 @@ function doAttack() {
 function attackNow(C) {
   P.pendAtk = null; P.swN = (P.swN || 0) + 1;
   const a = Math.atan2(P.fz, P.fx); PFX[C.phys](a); SFX.slash(); raidFx('p');
+  player.play3d({ slam: 'Slam', kick: 'Kick', spin: 'Spin', sing: 'Sing', brush: 'Swing', hammer: 'Slam' }[C.phys] || 'Swing', Math.max(0.3, C.acd));   // 3D 人物做出對應的攻擊動作
   const test = {
     arc: (dx, dz, d, e) => d < C.reach + (e.boss ? 0.8 : 0) && ((dx * P.fx + dz * P.fz) / d > C.cos || d < 0.8),
     round: (dx, dz, d, e) => d < C.reach + (e.boss ? 0.8 : 0),
@@ -554,6 +555,7 @@ function doMagic() {
   const t = nearestEnemy(9.5); let vx = P.fx, vz = P.fz;
   if (t) { const dx = t.a.pos.x - player.pos.x, dz = t.a.pos.z - player.pos.z, d = Math.hypot(dx, dz) || 1; vx = dx / d; vz = dz / d; player.face(vx, vz); }
   const x = player.pos.x + vx * 0.45, z = player.pos.z + vz * 0.45, D = ST.mag(), ang = Math.atan2(vz, vx);
+  player.play3d({ bounce: 'Throw', pierce: 'Kick', boom: 'Throw', notes: 'Sing', paint: 'Throw', turret: 'Slam' }[C.shot] || 'Cast', 0.4);   // 施放技能的動作
   if (C.shot === 'bounce') fire(x, z, vx * 8.5, vz * 8.5, D, null, 'p', { tex: 'bball', size: 0.5, r: 0.35, home: t, bounce: 2, hop: true, spin: true, life: 1.6 });
   if (C.shot === 'pierce') fire(x, z, vx * 13, vz * 13, D * 0.9, null, 'p', { tex: 'soccer', size: 0.48, r: 0.35, pierce: true, spin: true, life: 0.85 });
   if (C.shot === 'boom') fire(x, z, vx * 10, vz * 10, D * 0.7, null, 'p', { tex: 'cap', size: 0.6, r: 0.45, boom: 0.45, spin: true, life: 3 });
@@ -1009,6 +1011,7 @@ function raidBossTick(e, dt) {
 function raidMove(m) {
   const e = RAID.boss; if (!e || RAID.ended) return;
   const D = e.dmg, B = RAID_BOSS[RAID.type] || RAID_BOSS.vape, col = B.col, x0 = m.x, z0 = m.z, ph = m.en || 0, C = ARENA_C, R = RAID_R;
+  e.a.play3d('Attack', 0.55);
   const later = (ms, f) => setTimeout(() => { if (RAID.on && !RAID.ended) f(); }, ms);
   const rng = mulb(m.s || 1), inA = (x, z, pad = 0.6) => Math.hypot(x - C[0], z - C[1]) < R - pad;
   const rpt = r => { const an = rng() * 6.283, d = Math.sqrt(rng()) * r; return [C[0] + Math.cos(an) * d, C[1] + Math.sin(an) * d]; };
@@ -1187,6 +1190,7 @@ function hitEnemy(e, base, nx, nz, kbk = 1, quiet, phys = false) {
   const crit = Math.random() < 0.12; const C = CL(); const d = Math.round(base * (e.boss ? C.vsBoss : C.vsMob) * (0.9 + Math.random() * 0.2) * (crit ? 1.6 : 1));
   if (e.raid) { raidHit(e, d, crit, nx, nz, phys, quiet); return; }
   e.hp -= d; e.flash = 0.12;
+  if (!(e.a.oneShot === 'Attack') && (!e.boss || Math.random() < 0.35)) e.a.play3d('Hurt');
   if (!e.boss && kbk) { const heavy = 1 + 0.15 * (e.tier - 1), v = (phys ? 10 : 5) * kbk / heavy; e.kb = [nx * v, nz * v]; e.stun = Math.max(e.stun || 0, phys ? 0.5 + 0.25 * kbk : 0.15); }
   if (e.boss && phys) { const v = 2.2 * kbk; e.kb = [nx * v, nz * v]; e.flinch = 0.18;   // 魔王：每一下都會被打退一點
     if ((e.stunImm || 0) <= 0) { e.poise = (e.poise || 0) + kbk * (crit ? 1.5 : 1);
@@ -1263,6 +1267,7 @@ function hurtPlayer(d) {
   if (P.inv > 0 || !P.alive || (state !== 'explore' && state !== 'battle')) return;
   if (GEAR_ON && state === 'battle') d = Math.max(1, Math.round(d * 0.5));   // 本關的特殊防禦道具：魔王攻擊力減半
   P.hp -= d; P.inv = 0.7 * (CL().inv || 1); P.hurtT = T0; shake = 0.25;
+  player.play3d('Hurt');
   player.mat.emissive.set('#ff3030'); player.mat.emissiveIntensity = 1.1; setTimeout(() => { player.mat.emissive.set('#ffffff'); player.mat.emissiveIntensity = 0.28; }, 160);
   dmgNum(player.pos.x, 1.7, player.pos.z, '-' + d, '#ff7070'); SFX.hurt();
   if (P.hp <= 0) { P.hp = 0; onPlayerDown(); }
@@ -1322,15 +1327,15 @@ function updateCombat(dt) {
     else if (e.stun > 0) { vx = vz = 0; }
     else if (d < 7.5 && P.alive) {
       let sp = e.spd; if (e.slow > 0) { e.slow -= dt; sp *= 0.5; }
-      if (e.kind === 'pill') { e.dash -= dt; if (e.dash < 0) { e.dash = 2.4; e.dashT = 0.35; } if (e.dashT > 0) { e.dashT -= dt; sp *= 3.3; } }
-      if (e.kind === 'vape' && d < 6 && d > 2) { sp *= 0.35; e.shoot -= dt; if (e.shoot < 0) { e.shoot = 2.6; fire(a.pos.x, a.pos.z, dx / d * 4.2, dz / d * 4.2, e.dmg, '#d0c8ff', 'e', { size: 0.45 }); } }
+      if (e.kind === 'pill') { e.dash -= dt; if (e.dash < 0) { e.dash = 2.4; e.dashT = 0.35; a.play3d('Attack', 0.35); } if (e.dashT > 0) { e.dashT -= dt; sp *= 3.3; } }
+      if (e.kind === 'vape' && d < 6 && d > 2) { sp *= 0.35; e.shoot -= dt; if (e.shoot < 0) { e.shoot = 2.6; a.play3d('Attack', 0.4); fire(a.pos.x, a.pos.z, dx / d * 4.2, dz / d * 4.2, e.dmg, '#d0c8ff', 'e', { size: 0.45 }); } }
       vx = dx / d * sp; vz = dz / d * sp; a.face(dx, dz);
     } else { if (e.t > e.wt) { e.wt = e.t + 1.5 + Math.random() * 2; const an = Math.random() * 6.28; e.wx = Math.cos(an) * 0.7; e.wz = Math.sin(an) * 0.7; } vx = e.wx; vz = e.wz; if (vx || vz) a.face(vx, vz); }
     const sd = Math.hypot(a.pos.x - SAFE[0], a.pos.z - SAFE[1]); if (sd < SAFE_R + 0.4) { vx = (a.pos.x - SAFE[0]) / sd * 2.5; vz = (a.pos.z - SAFE[1]) / sd * 2.5; }
     const nx = a.pos.x + vx * dt, nz = Math.min(a.pos.z + vz * dt, 27.1);   // 毒品怪只在校園裡，不會跑到校外馬路
     if (free(nx, a.pos.z, 0.25)) a.pos.x = nx; else { e.wx *= -1; e.kb[0] = 0; } if (free(a.pos.x, nz, 0.25)) a.pos.z = nz; else { e.wz *= -1; e.kb[1] = 0; }
     a.moving = Math.hypot(vx, vz) > 0.1;
-    if (d < 0.5 && !(e.stun > 0)) hurtPlayer(e.dmg);
+    if (d < 0.5 && !(e.stun > 0)) { if (P.inv <= 0) a.play3d('Attack'); hurtPlayer(e.dmg); }
   }
   updateShots(dt); updCore(dt); updStreet(dt); updGear(dt); raidUpdate(dt);
   // 掉落物
@@ -1410,6 +1415,7 @@ const inR = (x, z, r) => Math.hypot(player.pos.x - x, player.pos.z - z) < r - 0.
 function arenaPt(r = 5.3) { const ar = ARENA_C; for (let t = 0; t < 20; t++) { const an = Math.random() * 6.28, d = Math.sqrt(Math.random()) * r; const x = ar[0] + Math.cos(an) * d, z = ar[1] + Math.sin(an) * d; return [x, z]; } }
 function bossMove(e, mv) {
   const a = e.a, B = e.boss, col = BCOL[e.kind], p2 = !!e.rage;
+  a.play3d('Attack', 0.55);   // 魔王出招時身體做出攻擊動作
   const dx = player.pos.x - a.pos.x, dz = player.pos.z - a.pos.z, d = Math.hypot(dx, dz) || 1;
   if (mv === 'ring') { const n = p2 ? 18 : 12, off = Math.random(); for (let i = 0; i < n; i++) { const an = off + i / n * 6.283; fire(a.pos.x, a.pos.z, Math.cos(an) * 4, Math.sin(an) * 4, B.dmg, col, 'e', { size: 0.46 }); } SFX.boss(); }
   if (mv === 'spread') { const n = p2 ? 7 : 5, base = Math.atan2(dz, dx); for (let i = 0; i < n; i++) { const an = base + (i - (n - 1) / 2) * 0.24; fire(a.pos.x, a.pos.z, Math.cos(an) * 5.2, Math.sin(an) * 5.2, B.dmg, col, 'e', { size: 0.42 }); } SFX.boss(); }
