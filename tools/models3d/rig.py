@@ -27,7 +27,7 @@ def detect(M):
             left = [iv_ for iv_ in iv if iv_[1] <= ic]; right = [iv_ for iv_ in iv if iv_[0] > ic]
             if left and right:
                 crotch = r
-    armpit = None
+    armpit = None; arm_rows = []
     for r in range(bottom + int(0.15 * H), bottom + int(0.85 * H)):
         iv = intervals(Fd[r])
         mid = [k for k, (a, b) in enumerate(iv) if a <= ic < b]
@@ -36,7 +36,19 @@ def detect(M):
             l, rr = iv[mid[0] - 1], iv[mid[0] + 1]
             # 兩側都有東西、而且不是太小的雜點
             if (l[1] - l[0]) > 1 and (rr[1] - rr[0]) > 1 and (b - a) > 0.15 * H:
-                armpit = r
+                arm_rows.append(r)
+    # 兩側分開的列可能有好幾段：頭髮兩側垂下的髮束（短）和真正的手臂（長）。取最長的一段，腋下＝那段的最上面一列。
+    # （以前取最高的一列，綁馬尾、長髮的女生會把肩膀放到頭髮旁邊，舉手時身體側面被拉成一大片）
+    if arm_rows:
+        runs = [[arm_rows[0]]]
+        for r in arm_rows[1:]:
+            if r - runs[-1][-1] <= 3: runs[-1].append(r)
+            else: runs.append([r])
+        if not M['name'].startswith(('boss_', 'mob_')):
+            # 人物（Q 版大頭）：腋下一定在頭以下；頭兩側的雙馬尾、長髮可能比手臂還長，不能選
+            low = [u for u in runs if u[-1] <= bottom + 0.62 * H]
+            runs = low or runs
+        armpit = max(max(runs, key=lambda u: (u[-1] - u[0], u[-1])))
     torso = {}
     for r in range(ny):
         iv = intervals(Fd[r])
@@ -97,7 +109,12 @@ def export(M, path, jpg_quality=82, emissive=False):
             t = tp / L
             rad = np.linalg.norm(rel - np.outer(tp, d), axis=1)
             R = np.percentile(np.linalg.norm((Pa - S) - np.outer((Pa - S) @ d, d), axis=1), 90)
-            wl = smooth(-0.02, 0.22, t) * smooth(R * 1.35, R * 1.0, rad) * (t < 1.3)
+            wl = smooth(-0.02, 0.22, t) * smooth(R * 1.15, R * 0.98, rad) * (t < 1.3)   # 邊緣要窄：太寬的話身體側面被半綁在手上，舉手時拉成一片
+            # 手臂權重不能延伸到手掌樣本以下（長袍、權杖拖地的魔王，圓柱會一路包到腳，手一動腳就被拉成長條）
+            wl = wl * smooth(crotchY - 0.14 * Hm, crotchY - 0.06 * Hm, y)
+            # 魔王、小怪的手臂最長約身高的 0.34：再往下（拖地的權杖、披風下擺、腳）留在身體上，不跟著手甩
+            if M['name'].startswith(('boss_', 'mob_')):
+                wl = wl * smooth(shY - 0.40 * Hm, shY - 0.33 * Hm, y)
             # 腋下以下還要在身體外側，避免把褲子、裙子一起拉走
             wl = np.where(below & (t > 0.35), wl * smooth(-0.005 * Hm, 0.02 * Hm, out), wl)
             w_arm = np.where(on, np.maximum(w_arm, wl), w_arm)
@@ -175,7 +192,7 @@ def export(M, path, jpg_quality=82, emissive=False):
     if has_arms:
         t, v = loop(T * 2, 16, lambda a: quat_axis(X, -0.05 - 0.04 * math.sin(a))); tr.append((ids[6], 'rotation', t, v))
     g.animation('Talk', tr)
-    add_action_clips(g, ids, hp, Hm, has_legs, has_arms)
+    add_action_clips(g, ids, hp, Hm, has_legs, has_arms, creature=M['name'].startswith(('boss_', 'mob_')))
     size = g.write(path)
     return dict(size=size, legs=bool(has_legs), arms=bool(has_arms), tris=len(F))
 
@@ -214,7 +231,7 @@ def _sample(keys, T, fps=30):
                 out.append([a[1][k] + (b[1][k] - a[1][k]) * u for k in range(len(a[1]))]); break
     return ts, out
 
-def add_action_clips(g, ids, hp, Hm, has_legs, has_arms):
+def add_action_clips(g, ids, hp, Hm, has_legs, has_arms, creature=False):
     """骨頭：1 Hips 2 Spine 3 Head 4 LegL 5 LegR 6 ArmL 7 ArmR（角色左手在 +x）。
     手臂、腳的旋轉 x 為負＝往前抬；手臂 z：左手正值、右手負值＝往外側抬。"""
     Z = (0, 0, 0)
@@ -267,11 +284,22 @@ def add_action_clips(g, ids, hp, Hm, has_legs, has_arms):
     # 施法：雙手往前推、上身前傾
     clip('Cast', 0.4, {6: [(0.14, (-1.5, 0, -0.15)), (0.3, (-1.5, 0, -0.15))], 7: [(0.14, (-1.5, 0, 0.15)), (0.3, (-1.5, 0, 0.15))],
                        2: [(0.14, (0.25, 0, 0))]}, hips=[(0.14, (0, -0.02, 0.05))])
-    # 受傷：往後一縮、身體壓扁
-    clip('Hurt', 0.36, {2: [(0.08, (-0.5, 0, 0))], 3: [(0.08, (-0.3, 0, 0))], 6: [(0.08, (-0.4, 0, 0.8))], 7: [(0.08, (-0.4, 0, -0.8))]},
-         hips=[(0.08, (0, -0.03, -0.09))], scale=[(0.08, (1.08, 0.9, 1.08))])
-    # 怪物／魔王攻擊：先縮再撲向前、手往前抓
-    clip('Attack', 0.45, {2: [(0.12, (-0.3, 0, 0)), (0.22, (0.55, 0, 0))], 6: [(0.12, (-0.7, 0, 0.6)), (0.22, (-1.7, 0, 0.1))],
-                          7: [(0.12, (-0.7, 0, -0.6)), (0.22, (-1.7, 0, -0.1))]},
-         hips=[(0.12, (0, -0.04, -0.07)), (0.22, (0, 0.03, 0.25))],
-         scale=[(0.12, (1.14, 0.84, 1.14)), (0.22, (0.9, 1.16, 0.9))])
+    if creature:
+        # 魔王、小怪：三視圖的手臂常和身體黏在一起（胖胖的身體、短手），手臂大角度旋轉會把身體表面一起拉成長條；
+        # 而且身體大幅前傾會露出投影貼圖沒畫到的頭頂、肩膀頂面（貼圖拉長）。
+        # 所以改用 2D 精靈常用的手法：先縮、再整隻往前撲（位移＋伸長），旋轉都很小
+        clip('Attack', 0.45, {2: [(0.12, (-0.08, 0, 0)), (0.22, (0.12, 0, 0))], 6: [(0.12, (0.15, 0, 0.12)), (0.22, (-0.35, 0, 0.05))],
+                              7: [(0.12, (0.15, 0, -0.12)), (0.22, (-0.35, 0, -0.05))]},
+             hips=[(0.12, (0, -0.05, -0.08)), (0.22, (0, 0.06, 0.22)), (0.34, (0, 0.0, 0.08))],
+             scale=[(0.12, (1.12, 0.86, 1.12)), (0.22, (0.94, 1.1, 0.94)), (0.34, (1.03, 0.97, 1.03))])
+        clip('Hurt', 0.36, {2: [(0.08, (-0.1, 0, 0))], 6: [(0.08, (0, 0, 0.15))], 7: [(0.08, (0, 0, -0.15))]},
+             hips=[(0.08, (0, -0.02, -0.1))], scale=[(0.08, (1.1, 0.88, 1.1)), (0.2, (0.97, 1.03, 0.97))])
+    else:
+        # 受傷：往後一縮、身體壓扁
+        clip('Hurt', 0.36, {2: [(0.08, (-0.5, 0, 0))], 3: [(0.08, (-0.3, 0, 0))], 6: [(0.08, (-0.4, 0, 0.8))], 7: [(0.08, (-0.4, 0, -0.8))]},
+             hips=[(0.08, (0, -0.03, -0.09))], scale=[(0.08, (1.08, 0.9, 1.08))])
+        # 人物版攻擊（目前只有怪物用 Attack，保留給 NPC）：先縮再撲向前、手往前抓
+        clip('Attack', 0.45, {2: [(0.12, (-0.3, 0, 0)), (0.22, (0.55, 0, 0))], 6: [(0.12, (-0.7, 0, 0.6)), (0.22, (-1.7, 0, 0.1))],
+                              7: [(0.12, (-0.7, 0, -0.6)), (0.22, (-1.7, 0, -0.1))]},
+             hips=[(0.12, (0, -0.04, -0.07)), (0.22, (0, 0.03, 0.25))],
+             scale=[(0.12, (1.14, 0.84, 1.14)), (0.22, (0.9, 1.16, 0.9))])
